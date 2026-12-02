@@ -7,7 +7,8 @@
 
 ## このリポジトリ固有のこと
 
-- サービスのリポジトリのテンプレート。中身は nagiyu-tools で形になった、サービスに共通の部分。テンプレートのリポジトリには、デプロイ先・Dockerfile が無いので、`deploy.yml`・`check.yml` の `docker-build` は、リポジトリ名の条件で止めている
-- サービスごとに違う値は、`infra/lib/service.ts`・`deploy.yml` の `STACK_PREFIX`・`infra/package.json` の `name` の 3 か所に集めている
+- Niconico Mylist Assistant のサービスを持つ。中身は nagiyu-platform の `services/niconico-mylist-assistant`・`infra/niconico-mylist-assistant`・`docs/services/niconico-mylist-assistant` から移したもの
+- core・web・batch は、ルートの直下に npm workspaces で並べる。core は publish しない
+- `infra/` のアプリのスタックは、スタック名と資材の名前を各ファイルに直に持つ。`infra/lib/service.ts` から組み立てるのは、GitHub Actions 用のロールのスタックだけ
 - `docs/` の文書は frontmatter の `sources` と `sources_hash` で出典を持ち、PR で `.github/workflows/docs-sources.yml` が検査する。`sources` のコードを変えて落ちたら、文書の本文が今のコードと合っているかを見直してから、コメントに出るハッシュを `sources_hash` に書く
 - `infra/` は CDK のアプリで、ルートとは別の npm プロジェクト。`npm ci` と各 script は `infra/` で行う
