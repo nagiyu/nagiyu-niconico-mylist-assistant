@@ -53,3 +53,7 @@ next-env.d.ts
 /playwright-report/
 /playwright/.cache/
 /screenshots/
+
+# 上の決まりに掛かるが、手で書いて管理しているもの (環境変数の見本と、プッシュ通知の Service Worker)
+!.env*.example
+!web/public/sw.js
