@@ -4,29 +4,6 @@ Niconico Mylist Assistant は、取り込んだニコニコ動画の動画から
 
 運用ルール・skill・agent・docs の正本は [nagiyu-platform](https://github.com/nagiyu/nagiyu-platform) にある。
 
-## 作った直後にやること
-
-<!-- やり終えたら、この節は消す -->
-
-### 版を持つ場所を決める
-
-雛形は、版をルートの `package.json` の `version` で持つ (`deploy.yml` と `check.yml` が読む) が、このリポジトリは、web と batch の `package.json` がそれぞれ版を持つ。どちらで持つかを決め、`deploy.yml`・`check.yml` と「ブランチとリリース」をそれに合わせる。
-
-### AWS と Environment
-
-ロールができるまで CI は AWS に入れないので、ロールのスタックは、最初の 1 回だけ人が画面から作る。
-
-1. `infra/` で、ロールのスタックのテンプレートを合成する: `IMAGE_TAG=synth npx cdk synth --context env=dev <接頭辞>GitHubActionsDev`
-2. dev のアカウントの us-east-1 で、CloudFormation の画面からスタックを作る
-    - スタック名は、合成したスタックの名前にそろえる
-    - パラメータ `BootstrapVersion` は既定のまま
-    - 「機能」で、IAM のカスタム名の承認 (`CAPABILITY_NAMED_IAM`) にチェックを入れる
-    - ロール `nagiyu-<サービス名>-github-actions-dev` と `-pr` ができる
-3. Settings → Environments に `dev` を作り、変数 `AWS_ROLE_ARN` に dev のロールの ARN を置く
-4. Settings → Secrets and variables → Actions → Variables (リポジトリの変数) に、`AWS_PR_ROLE_ARN` として pr のロールの ARN を置く。PR の Docker のビルドが使う。PR のジョブは Environment を使わないので、Environment ではなくリポジトリの変数にする
-5. prod も、prod のアカウントで 1〜3 を同じように行う (`env=prod`、Environment `prod`)。pr のロールは dev のアカウントにだけできる
-6. Actions から `deploy` を手で起動し、`mode: diff` で、変数とロールが正しいことを確かめる
-
 ## 構成
 
 | 場所 | 中身 |
@@ -58,7 +35,7 @@ PR では `.github/workflows/check.yml` が検査を流す。
 
 進め方は nagiyu-platform の [ブランチの規約](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/platform/rules/branching.md) のとおり。このリポジトリで違う点だけを書く。
 
-- 版は、ルートの `package.json` の `version` で持つ。`release/vX.Y.Z` の `X.Y.Z` はこの版にそろえる
+- 版は、web と batch の `package.json` の `version` で、それぞれ持つ。`release/vX.Y.Z` の `X.Y.Z` は web の版にそろえる。デプロイで `APP_VERSION` として渡り、`/api/health` に出る版である
 - develop と `integration/**` に入ると dev へ、master に入ると prod へ、`.github/workflows/deploy.yml` がデプロイする
 
 ## ライセンス
