@@ -123,7 +123,7 @@ export class BatchStack extends cdk.Stack {
       description: 'Role for Batch job container runtime',
       managedPolicies: [this.batchRuntimePolicy],
     });
-    grantErrorEventsWrite(this, batchJobRole, env);
+    grantErrorEventsWrite(batchJobRole, env);
 
     // Batch Compute Environment (Fargate) - L1 construct for assignPublicIp support
     const computeEnvironment = new batch.CfnComputeEnvironment(this, 'ComputeEnvironment', {
