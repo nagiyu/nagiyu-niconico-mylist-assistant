@@ -1,5 +1,5 @@
 {
-  "name": "@nagiyu/infra-service-template",
+  "name": "@nagiyu/infra-niconico-mylist-assistant",
   "version": "1.0.0",
   "private": true,
   "description": "AWS CDK Infrastructure of the service",
@@ -20,7 +20,7 @@
     "diff:prod": "npx cdk diff --context env=prod"
   },
   "dependencies": {
-    "@nagiyu/infra-common": "^0.4.0",
+    "@nagiyu/infra-common": "^0.3.0",
     "aws-cdk-lib": "^2.277.0",
     "constructs": "^10.6.0",
     "source-map-support": "^0.5.21"
