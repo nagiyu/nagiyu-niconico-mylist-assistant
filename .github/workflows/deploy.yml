@@ -16,10 +16,11 @@ on:
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
-      - 'tests/**'
-      - 'playwright.config.ts'
-      - 'jest.config.ts'
-      - 'jest.setup.ts'
+      # core・web・batch のテストと、その設定 (イメージには入らない)
+      - '*/tests/**'
+      - '*/playwright.config.ts'
+      - '*/jest.config.ts'
+      - '*/jest.setup.ts'
       - '.github/workflows/check.yml'
       - '.github/workflows/docs-sources.yml'
       - '.github/workflows/npm-weekly-check.yml'
@@ -52,7 +53,7 @@ permissions:
 env:
   AWS_REGION: us-east-1
   # スタック名の接頭辞。infra/lib/service.ts の stackPrefix と同じ値にそろえる
-  STACK_PREFIX: NagiyuServiceTemplate
+  STACK_PREFIX: NagiyuNiconicoMylistAssistant
   ENVIRONMENT: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/master' && 'prod' || 'dev')) }}
   STACK_SUFFIX: ${{ (github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref == 'refs/heads/master' && 'prod' || 'dev')) == 'prod' && 'Prod' || 'Dev' }}
   # push するタグと CDK が指すタグを同じ値にするため、全ジョブで共有する。
@@ -85,14 +86,18 @@ jobs:
 
     outputs:
       environment: ${{ env.ENVIRONMENT }}
-      app-version: ${{ steps.get-version.outputs.app-version }}
+      # 版は、イメージごとに、そのワークスペースの package.json で持つ。CDK に渡す APP_VERSION は web の版
+      web-version: ${{ steps.get-version.outputs.web }}
+      batch-version: ${{ steps.get-version.outputs.batch }}
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Get version from package.json
+      - name: Get versions from package.json
         id: get-version
-        run: echo "app-version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "web=$(node -p "require('./web/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "batch=$(node -p "require('./batch/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - run: npm ci
         working-directory: infra
@@ -104,14 +109,28 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
+      # Lambda と Batch は、シークレットの値を環境変数に持つ。デプロイと同じ値を渡さないと、差分に仮の値が出る
+      - name: Fetch secrets from Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            NEXTAUTH_SECRET,nagiyu-auth-nextauth-secret-${{ env.ENVIRONMENT }}
+            VAPID,nagiyu-niconico-mylist-assistant-vapid-${{ env.ENVIRONMENT }}
+          parse-json-secrets: true
+
       # cdk diff は、スタックを指定しなければ全部のスタックを比べる
       - name: Diff all stacks
         working-directory: infra
         env:
-          APP_VERSION: ${{ steps.get-version.outputs.app-version }}
-        run: npm run cdk -- diff --context env="$ENVIRONMENT"
+          APP_VERSION: ${{ steps.get-version.outputs.web }}
+        run: |
+          npm run cdk -- diff \
+            --context env="$ENVIRONMENT" \
+            --context nextAuthSecret="$NEXTAUTH_SECRET" \
+            --context vapidPublicKey="$VAPID_PUBLICKEY" \
+            --context vapidPrivateKey="$VAPID_PRIVATEKEY"
 
-  infrastructure-ecr:
+  infrastructure-base:
     needs: diff
     if: github.event_name == 'push' || inputs.mode == 'deploy'
     runs-on: ubuntu-latest
@@ -136,18 +155,24 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      # ロールのスタックを先にデプロイする。権限を足したとき、同じ run の後続のジョブ (イメージの push など) から効かせるため
-      - name: Deploy GitHub Actions roles and ECR stacks
+      # ロールのスタックを先にデプロイする。権限を足したとき、同じ run の後続のジョブ (イメージの push など) から効かせるため。
+      # イメージの push より前に要る ECR と、イメージに依らないデータの置き場も、ここでデプロイする
+      - name: Deploy GitHub Actions roles and base stacks
         working-directory: infra
         run: |
           npm run cdk -- deploy \
             "${STACK_PREFIX}GitHubActions${STACK_SUFFIX}" \
-            "${STACK_PREFIX}Ecr${STACK_SUFFIX}" \
+            "${STACK_PREFIX}DynamoDB${STACK_SUFFIX}" \
+            "${STACK_PREFIX}Secrets${STACK_SUFFIX}" \
+            "${STACK_PREFIX}WebECR${STACK_SUFFIX}" \
+            "${STACK_PREFIX}BatchECR${STACK_SUFFIX}" \
+            "${STACK_PREFIX}S3${STACK_SUFFIX}" \
             --context env="$ENVIRONMENT" \
             --require-approval never
 
   build:
-    needs: [diff, infrastructure-ecr]
+    needs: [diff, infrastructure-base]
+    name: build (${{ matrix.app }})
     runs-on: ubuntu-latest
     environment: ${{ needs.diff.outputs.environment }}
 
@@ -158,8 +183,13 @@ jobs:
       run:
         shell: bash
 
-    outputs:
-      image-uri: ${{ steps.push.outputs.image-uri }}
+    strategy:
+      matrix:
+        include:
+          - app: web
+            ecr-stack: WebECR
+          - app: batch
+            ecr-stack: BatchECR
 
     steps:
       - uses: actions/checkout@v4
@@ -173,17 +203,16 @@ jobs:
         id: ecr
         uses: nagiyu/nagiyu-workflows/.github/actions/get-stack-output@v0.7.0
         with:
-          stack-name: ${{ env.STACK_PREFIX }}Ecr${{ env.STACK_SUFFIX }}
+          stack-name: ${{ env.STACK_PREFIX }}${{ matrix.ecr-stack }}${{ env.STACK_SUFFIX }}
           output-key: RepositoryUri
           region: ${{ env.AWS_REGION }}
 
       - name: Build and push Docker image
-        id: push
         uses: nagiyu/nagiyu-workflows/.github/actions/push-ecr-image@v0.7.0
         with:
           repository-uri: ${{ steps.ecr.outputs.value }}
-          dockerfile: Dockerfile
-          build-args: APP_VERSION=${{ needs.diff.outputs.app-version }}
+          dockerfile: ${{ matrix.app }}/Dockerfile
+          build-args: APP_VERSION=${{ matrix.app == 'web' && needs.diff.outputs.web-version || needs.diff.outputs.batch-version }}
           tags: |
             ${{ env.IMAGE_TAG }}
 
@@ -211,19 +240,29 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Deploy Lambda and CloudFront stacks
+      - name: Fetch secrets from Secrets Manager
+        uses: aws-actions/aws-secretsmanager-get-secrets@v2
+        with:
+          secret-ids: |
+            NEXTAUTH_SECRET,nagiyu-auth-nextauth-secret-${{ env.ENVIRONMENT }}
+            VAPID,nagiyu-niconico-mylist-assistant-vapid-${{ env.ENVIRONMENT }}
+          parse-json-secrets: true
+
+      # 先のジョブでデプロイしたスタックも含めて、全部をデプロイする (変わっていなければ何もしない)
+      - name: Deploy all stacks
         working-directory: infra
         env:
-          APP_VERSION: ${{ needs.diff.outputs.app-version }}
+          APP_VERSION: ${{ needs.diff.outputs.web-version }}
         run: |
-          npm run cdk -- deploy \
-            "${STACK_PREFIX}Lambda${STACK_SUFFIX}" \
-            "${STACK_PREFIX}CloudFront${STACK_SUFFIX}" \
+          npm run cdk -- deploy --all \
             --context env="$ENVIRONMENT" \
+            --context nextAuthSecret="$NEXTAUTH_SECRET" \
+            --context vapidPublicKey="$VAPID_PUBLICKEY" \
+            --context vapidPrivateKey="$VAPID_PRIVATEKEY" \
             --require-approval never
 
   verify:
-    needs: [diff, build, infrastructure-app]
+    needs: [diff, infrastructure-app]
     runs-on: ubuntu-latest
     environment: ${{ needs.diff.outputs.environment }}
 
@@ -255,15 +294,16 @@ jobs:
 
       - name: Write deployment summary
         env:
-          APP_VERSION: ${{ needs.diff.outputs.app-version }}
-          IMAGE_URI: ${{ needs.build.outputs.image-uri }}
+          WEB_VERSION: ${{ needs.diff.outputs.web-version }}
+          BATCH_VERSION: ${{ needs.diff.outputs.batch-version }}
           CF_DOMAIN: ${{ steps.cloudfront.outputs.value }}
         run: |
           {
             echo "## Deployment Summary"
             echo ""
             echo "- **Environment**: $ENVIRONMENT"
-            echo "- **App Version**: $APP_VERSION"
-            echo "- **Image**: \`$IMAGE_URI\`"
+            echo "- **Web Version**: $WEB_VERSION"
+            echo "- **Batch Version**: $BATCH_VERSION"
+            echo "- **Image Tag**: \`$IMAGE_TAG\`"
             echo "- **CloudFront Domain**: $CF_DOMAIN"
           } >> "$GITHUB_STEP_SUMMARY"

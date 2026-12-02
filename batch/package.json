@@ -1,0 +1,28 @@
+{
+  "name": "@nagiyu/niconico-mylist-assistant-batch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Batch job for niconico mylist registration",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "jest --passWithNoTests",
+    "test:integration": "playwright test",
+    "test:integration:headed": "HEADLESS=false playwright test",
+    "test:integration:debug": "PWDEBUG=1 playwright test",
+    "lint": "eslint 'src/**/*.ts'",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@nagiyu/aws": "^0.1.1",
+    "@nagiyu/common": "^0.1.1",
+    "@nagiyu/niconico-mylist-assistant-core": "*",
+    "playwright": "1.65.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

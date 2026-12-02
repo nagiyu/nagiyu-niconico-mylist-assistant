@@ -27,7 +27,7 @@ export interface GitHubActionsStackProps extends cdk.StackProps {
  *
  * 権限は、デプロイが実際に使う操作を、このサービスの資材に絞って付ける。
  * CDK のデプロイは bootstrap のロールを引き受けて行い、そのほかに
- * イメージの push・スタックの出力の読み取り・public ECR へのログインを、ロールで直接行う。
+ * イメージの push・スタックの出力の読み取り・シークレットの読み取り・public ECR へのログインを、ロールで直接行う。
  */
 export class GitHubActionsStack extends cdk.Stack {
   public readonly roles: GitHubActionsRoles;
@@ -61,13 +61,27 @@ export class GitHubActionsStack extends cdk.Stack {
             'ecr:CompleteLayerUpload',
             'ecr:PutImage',
           ],
-          resources: [
+          // web と batch のイメージを、それぞれのリポジトリに push する
+          resources: ['web', 'batch'].map((app) =>
             getEcrRepositoryArn(
               cdk.Aws.REGION,
               cdk.Aws.ACCOUNT_ID,
-              getEcrRepositoryName(service.serviceName, environment)
-            ),
-          ],
+              getEcrRepositoryName(`${service.serviceName}-${app}`, environment)
+            )
+          ),
+        }),
+        // デプロイは、NextAuth のシークレットと VAPID キーを読んで CDK の context に渡す。
+        // NextAuth のシークレットは auth の資材だが、認証を使うので避けられない。読み取りだけにする
+        new iam.PolicyStatement({
+          actions: ['secretsmanager:GetSecretValue'],
+          // シークレットの ARN は、名前の後ろに - と 6 文字の乱数が付く
+          resources: [
+            `nagiyu-auth-nextauth-secret-${environment}`,
+            `nagiyu-${service.serviceName}-vapid-${environment}`,
+          ].map(
+            (name) =>
+              `arn:${cdk.Aws.PARTITION}:secretsmanager:${cdk.Aws.REGION}:${cdk.Aws.ACCOUNT_ID}:secret:${name}-??????`
+          ),
         }),
         new iam.PolicyStatement({
           actions: ['cloudformation:DescribeStacks'],
