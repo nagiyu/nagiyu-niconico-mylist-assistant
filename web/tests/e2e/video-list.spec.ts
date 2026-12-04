@@ -328,8 +328,11 @@ test.describe('Video List Page', () => {
 
     await page.goto('/mylist');
 
-    // エラーメッセージの確認
-    await expect(page.getByRole('alert')).toBeVisible();
+    // エラーメッセージの確認。Next.js のルートアナウンサーも role="alert" を持ち、両方が描画されていると
+    // getByRole('alert') が 2 つに当たって strict mode で落ちるため、文言で絞る
+    await expect(
+      page.getByRole('alert').filter({ hasText: '動画一覧の取得に失敗しました' })
+    ).toBeVisible();
   });
 });
 
