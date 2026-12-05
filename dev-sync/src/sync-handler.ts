@@ -2,7 +2,7 @@
  * dev-sync Lambda Handler
  *
  * EventBridge Scheduler から定期実行される汎用 DynamoDB 同期 Lambda。
- * マニフェスト（infra/lib/dev-sync-manifest.ts）に登録されたジョブ設定をもとに
+ * マニフェストに登録されたジョブ設定をもとに
  * prod DynamoDB テーブルを dev へコピーする。
  *
  * イベントの input にはジョブ設定 JSON を渡す（zod でバリデーション）。

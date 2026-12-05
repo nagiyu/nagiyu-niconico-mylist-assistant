@@ -46,7 +46,7 @@ export class DevSyncStack extends cdk.Stack {
 
     // ─────────────────────────────────────────
     // synth 時の安全ガード: dest テーブルが "-dev" で終わることを確認する
-    // 実行時ガード（copy-logic.ts）と合わせた多層防御により、
+    // Lambda の実行時の同じ検査と合わせた多層防御により、
     // prod テーブルへの IAM 書込権限が CDK 合成時点で発行されることを防ぐ。
     // ─────────────────────────────────────────
     for (const entry of manifest) {
