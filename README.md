@@ -11,10 +11,11 @@ Niconico Mylist Assistant は、取り込んだニコニコ動画の動画から
 | `core/` | web と batch が共有するロジック (`@nagiyu/niconico-mylist-assistant-core`)。publish しない |
 | `web/` | Next.js のアプリ (`@nagiyu/niconico-mylist-assistant-web`)。Lambda で動かす |
 | `batch/` | マイリストに登録するバッチ (`@nagiyu/niconico-mylist-assistant-batch`)。AWS Batch で動かす |
+| `dev-sync/` | prod の DynamoDB を dev へ写す同期 (`@nagiyu/niconico-mylist-assistant-dev-sync`)。Lambda で動かし、dev にだけデプロイする |
 | `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト |
 | `docs/` | 要件と仕様 |
 
-core・web・batch は、ルートの `package.json` の npm workspaces で並べている。
+core・web・batch・dev-sync は、ルートの `package.json` の npm workspaces で並べている。
 
 ## 開発
 

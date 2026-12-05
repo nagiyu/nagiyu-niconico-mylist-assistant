@@ -1,6 +1,6 @@
 name: check
 
-# integration/**・develop・master に入る前に、アプリ (core・web・batch) の lint・整形・テスト・ビルドと、Docker のビルドと、E2E を確かめる。
+# integration/**・develop・master に入る前に、アプリ (core・web・batch・dev-sync) の lint・整形・テスト・ビルドと、Docker のビルドと、E2E を確かめる。
 # infra/ は別の npm プロジェクトなので、ジョブを分けて、lint・整形・ビルドと CDK のテンプレートが合成できるかを確かめる。
 # integration/** 向けは Fast、それ以外は Full とし、向き先のブランチで出し分ける。出し分けるのは、ユニットテストのカバレッジの検査と E2E のデバイスだけ。
 # 中身は nagiyu-platform の「サービスの PR 検証」の「Fast と Full の出し分け」に従う
@@ -53,6 +53,9 @@ jobs:
         run: npm run "$TEST_SCRIPT" --workspace=@nagiyu/niconico-mylist-assistant-web
       - if: (success() || failure()) && steps.build-core.outcome == 'success'
         run: npm run test --workspace=@nagiyu/niconico-mylist-assistant-batch
+      # dev-sync は core に依存しないが、core のビルドが落ちた run では、ほかのテストと同じく止める
+      - if: (success() || failure()) && steps.build-core.outcome == 'success'
+        run: npm run "$TEST_SCRIPT" --workspace=@nagiyu/niconico-mylist-assistant-dev-sync
       - if: (success() || failure()) && steps.build-core.outcome == 'success'
         env:
           # Next.js のビルドで API route を評価するときに参照されるため、ダミーを渡す
@@ -60,6 +63,8 @@ jobs:
         run: npm run build --workspace=@nagiyu/niconico-mylist-assistant-web
       - if: (success() || failure()) && steps.build-core.outcome == 'success'
         run: npm run build --workspace=@nagiyu/niconico-mylist-assistant-batch
+      - if: (success() || failure()) && steps.build-core.outcome == 'success'
+        run: npm run build --workspace=@nagiyu/niconico-mylist-assistant-dev-sync
 
   infra:
     runs-on: ubuntu-latest
@@ -112,7 +117,7 @@ jobs:
       # 1 つのイメージの失敗で、もう 1 つの結果が見えなくならないようにする
       fail-fast: false
       matrix:
-        app: [web, batch]
+        app: [web, batch, dev-sync]
 
     steps:
       - uses: actions/checkout@v4
