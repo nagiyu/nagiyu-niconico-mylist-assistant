@@ -3,7 +3,7 @@ sources:
   - infra/lib/lambda-stack.ts
   - infra/lib/policies/web-runtime-policy.ts
   - infra/bin/app.ts
-sources_hash: 89d851fd3cfdcf80fc3b9ba820168f886a17473249f6be63d1dc4e453b5aaa65
+sources_hash: 10898180e9432fdb1ec5b49417a8b6e6dcd41da0c674de8d4262524d3d648762
 ---
 
 # Web の実行環境
