@@ -13,6 +13,7 @@ Niconico Mylist Assistant は、取り込んだニコニコ動画の動画から
 | `batch/` | マイリストに登録するバッチ (`@nagiyu/niconico-mylist-assistant-batch`)。AWS Batch で動かす |
 | `dev-sync/` | prod の DynamoDB を dev へ写す同期 (`@nagiyu/niconico-mylist-assistant-dev-sync`)。Lambda で動かし、dev にだけデプロイする |
 | `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト |
+| `capture/` | 画面の仕様 (`docs/specs/screen/`) に載せるスクリーンショットを撮る仕組み。ルートとは別の npm プロジェクト |
 | `docs/` | 要件と仕様 |
 
 core・web・batch・dev-sync は、ルートの `package.json` の npm workspaces で並べている。
@@ -30,7 +31,33 @@ npm run test:e2e --workspace=@nagiyu/niconico-mylist-assistant-web
 
 `infra/` は `infra/` の中で `npm ci` してから、各 script を使う。
 
+`capture/` も同じく、`capture/` の中で `npm ci` してから、各 script を使う (lint・format:check・test:coverage と、型の確かめの `npx tsc -p .`)。
+
 PR では `.github/workflows/check.yml` が検査を流す。
+
+## 画面の撮影
+
+`docs/images/screen/` の画像は、手で撮らず、`capture/` で撮る。web をビルドして起動し、データを初期化して状態を作って、スマホと PC の幅で撮る。web を動かすため、ルートで `npm ci` と core のビルドをしてから、`capture/` で `npm ci` する。
+
+```sh
+npm ci
+npm run build --workspace=@nagiyu/niconico-mylist-assistant-core
+cd capture
+npm ci
+npm run capture                     # 全部の画面を撮り直す
+npm run capture -- --screen <画面>  # 画面を絞る (繰り返して複数指定できる)
+```
+
+| 環境変数 | 使いどころ |
+|---|---|
+| `CAPTURE_OUT_DIR` | 出力先を変える。撮り直して差分が出ないかを、今の画像と比べるとき |
+| `CAPTURE_BASE_URL` | web を起動せず、その URL を撮る。シナリオを試すとき |
+| `CAPTURE_CHROMIUM_PATH` | Playwright の版に合うブラウザが無い環境で、ほかの Chromium を使う |
+
+- 画面と状態は `capture/src/service.ts` にあり、撮影に使うデータは `capture/src/niconico-mylist-assistant-data.ts` にある。状態を足したら、画面の仕様の「画面の見た目」にも同じ名前で足す
+- ファイル名は `<画面>-<状態>-<端末>.png` で、画面の名前は `docs/specs/screen/` の文書の名前にそろえる
+- `capture/package.json` の `@playwright/test` の版は、ルートの `package.json` と同じにする
+- 同じ環境なら同じ画像になるよう、見た目を固定している。ブラウザの版やフォントが違うと、文字の幅が変わって、折り返しの位置がずれることがある。差分が出たら、画面を変えたせいか、環境のせいかを分けてから載せる
 
 ## ブランチとリリース
 
