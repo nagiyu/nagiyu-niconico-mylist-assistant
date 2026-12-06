@@ -7,8 +7,8 @@ FROM public.ecr.aws/lambda/nodejs:26 AS base
 FROM base AS builder
 WORKDIR /app
 
-# ルートの package.json と、使うワークスペースをコピー
-COPY package*.json ./
+# ルートの package.json と、使うワークスペースをコピーする。.npmrc は engine-strict を npm ci に効かせるために要る
+COPY package*.json .npmrc ./
 COPY dev-sync ./dev-sync/
 
 # 依存関係をインストール（ソースコード存在下で実行）
