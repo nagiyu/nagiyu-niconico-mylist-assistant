@@ -44,3 +44,24 @@ export class BatchECRStack extends EcrStackBase {
     super(scope, id, baseProps);
   }
 }
+
+export interface DevSyncECRStackProps extends cdk.StackProps {
+  environment: string;
+}
+
+/**
+ * niconico-mylist-assistant サービスの dev-sync (prod の DynamoDB を dev へ写す同期) 用 ECR スタック
+ */
+export class DevSyncECRStack extends EcrStackBase {
+  constructor(scope: Construct, id: string, props: DevSyncECRStackProps) {
+    const { environment, ...stackProps } = props;
+
+    const baseProps: EcrStackBaseProps = {
+      ...stackProps,
+      serviceName: 'niconico-mylist-assistant-dev-sync',
+      environment: environment as 'dev' | 'prod',
+    };
+
+    super(scope, id, baseProps);
+  }
+}
