@@ -6,7 +6,7 @@ sources:
   - batch/Dockerfile
   - batch/package.json
   - batch/src/lib/job-environment.ts
-sources_hash: 279d00ad210747ecbfdf059aadd5c2138edb8cf6c6d8b2b4b01ecc97ba09bf75
+sources_hash: 4c032e4ea6f1d42262b2b26424fca7398a336a1c64ac30a13c2953904ed3f4e0
 ---
 
 # バッチの実行環境
