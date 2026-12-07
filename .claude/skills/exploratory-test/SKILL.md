@@ -34,8 +34,10 @@ description: Niconico Mylist Assistant の探索的テストの、サービス�
 - ダミーのセッションは復号に失敗して `validity:'invalid'` になり、登録ボタンが無効になる。登録 UI を触るには、`page.route` で次をモックする。
     - `GET /api/niconico/session` を `{hasSession:true,validity:'valid'}` にする
     - `/api/mylist/register` と `/api/batch/status/**`
+- `/api/mylist/register` は、`.env.test` のままでも実 AWS の Batch に `SubmitJob` を送る。curl などで直に叩かず、必ず `page.route` でモックする。`GET /api/niconico/session` も、セッションを入れたあとは実 AWS (Secrets Manager) を呼んで復号しようとする。
+- seed 動画は同じ時刻に作られるので、一覧の並びのどこに来るかは ID から決まらない。カードは、表示されている題 (h3) の文字で特定する。
 - seed 動画のサムネイルは `https://example.com/*.jpg` なので、route で 1x1 の PNG を返す。
-- ニコニコの実 API は読み取りなら動く (検索、`sm9` の getthumbinfo)。外部への書き込み (マイリスト登録の実行) はしない。
+- ニコニコの実 API は読み取りなら動く (検索、`sm9` の getthumbinfo)。外部への書き込み (マイリスト登録の実行) はしない。取り込みの失敗の表示は、`sm999999999` を取り込むと見られる。
 - 更新中で無効になったボタンへのクリックは、`page.mouse.click` を座標で打って確かめる。`force` のクリックはカードを開いてしまう。
 
 ### 勘所の足し方
