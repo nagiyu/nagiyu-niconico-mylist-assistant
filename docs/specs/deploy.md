@@ -5,7 +5,7 @@ sources:
   - infra/lib/cloudfront-stack.ts
   - infra/lib/github-actions-stack.ts
   - .github/workflows/deploy.yml
-sources_hash: 0f5b3d9f2252ddca6435460707a97488dd3a2a78e0b12e1acaf9cf07e699eb2c
+sources_hash: 5b5b2b6f2f74ac11b7a0a7ff48847831215d9f60c4d69f000c6c6c0fdccf5367
 ---
 
 # niconico-mylist-assistant のデプロイ先
@@ -64,7 +64,7 @@ CloudFront のスタックは `us-east-1` に固定する (CloudFront の制約)
 
 | 項目 | 内容 |
 |---|---|
-| トリガー | develop・`integration/**`・master への push (文書・テスト・検査のワークフロー・画面の撮影の仕組みなど、デプロイする資材に関わらないものだけの変更では走らない)。手動実行 (環境と、差分を見るだけ (`diff`) かデプロイまで行う (`deploy`) かを選ぶ) |
+| トリガー | develop・`integration/**`・master への push (文書・テスト・検査のワークフロー・画面の撮影の仕組み・docs のサイトなど、デプロイする資材に関わらないものだけの変更では走らない)。手動実行 (環境と、差分を見るだけ (`diff`) かデプロイまで行う (`deploy`) かを選ぶ) |
 | デプロイ先の環境 | 手動実行は選んだ環境。master への push は prod、それ以外の push は dev |
 | AWS の認証 | デプロイ先の環境と同じ名前の GitHub Environment の変数 `AWS_ROLE_ARN` のロール |
 | 並行実行 | 環境ごとに直列化する。実行中の run は止めず、待機中は最新だけ残す |
