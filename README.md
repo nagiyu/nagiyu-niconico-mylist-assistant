@@ -15,6 +15,7 @@ Niconico Mylist Assistant は、取り込んだニコニコ動画の動画から
 | `infra/` | AWS CDK のアプリ。ルートとは別の npm プロジェクト |
 | `capture/` | 画面の仕様 (`docs/specs/screen/`) に載せるスクリーンショットを撮る仕組み。ルートとは別の npm プロジェクト |
 | `docs/` | 要件と仕様 |
+| `.claude/skills/` | Claude のスキル。`exploratory-test` は探索的テストの、このサービスに固有の部分 (起動の手順と勘所) |
 
 core・web・batch・dev-sync は、ルートの `package.json` の npm workspaces で並べている。
 
