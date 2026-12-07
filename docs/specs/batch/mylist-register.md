@@ -12,7 +12,7 @@ sources:
   - batch/playwright.config.ts
   - batch/.env.local.example
   - batch/tests/integration/mylist-registration.spec.ts
-sources_hash: 4ee943f02e6c5dee24dc41e170686c1925fb8083fb0127113efca45fc10f82b0
+sources_hash: 5d08c602b5416e8ce5a0af667e61adf92360846b3b15b696f9de1f323b4c7e1f
 ---
 
 # マイリスト登録バッチ (mylist-register)
