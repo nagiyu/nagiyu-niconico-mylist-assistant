@@ -28,8 +28,8 @@ RUN set -eux; \
 FROM base AS builder
 WORKDIR /app
 
-# ルートの package.json と、使うワークスペースをコピー
-COPY package*.json ./
+# ルートの package.json と、使うワークスペースをコピーする。.npmrc は engine-strict を npm ci に効かせるために要る
+COPY package*.json .npmrc ./
 COPY core ./core/
 COPY batch ./batch/
 
