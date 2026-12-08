@@ -22,4 +22,4 @@ sources_hash: 511ffbcaaa51573ba3af18d20c1f4d4d345211ede5dd54e9899d3b52b5ad878e
 
 - 保存先は[単一テーブル](../data/main-table.md)で、動画一覧の並びは `createdAt` の新しい順
 - 動画の一覧は、この動画基本情報を起点にして、利用者のユーザー設定を重ねて作る。動画基本情報を消すと、他の利用者のユーザー設定が残っていても一覧には出ない
-- 本番のこのデータは、定期的に dev 環境へ複写される ([同期バッチ](https://github.com/nagiyu/nagiyu-platform/blob/develop/docs/services/dev-sync/specs/batch/sync.md))
+- 本番のこのデータは、定期的に dev 環境へ複写される ([dev への同期](../../requirements/functional/dev-sync.md))

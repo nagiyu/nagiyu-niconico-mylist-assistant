@@ -13,8 +13,8 @@ ENV APP_VERSION=${APP_VERSION}
 ARG DYNAMODB_TABLE_NAME=dummy-table
 ENV DYNAMODB_TABLE_NAME=${DYNAMODB_TABLE_NAME}
 
-# ルートの package.json と、使うワークスペースをコピー
-COPY package*.json ./
+# ルートの package.json と、使うワークスペースをコピーする。.npmrc は engine-strict を npm ci に効かせるために要る
+COPY package*.json .npmrc ./
 COPY core ./core/
 COPY web ./web/
 

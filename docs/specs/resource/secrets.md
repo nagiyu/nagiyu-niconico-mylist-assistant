@@ -5,7 +5,7 @@ sources:
   - infra/lib/policies/web-runtime-policy.ts
   - infra/lib/policies/batch-runtime-policy.ts
   - .github/workflows/deploy.yml
-sources_hash: f4595f26d3157364ee55058a9abef78e7de16ad575cffceed709e2f2ce2e89fd
+sources_hash: 9ab071ec422f96ae82d1fb1742ca27011dcff8641a3cf4ebd48a7f465f6f4efb
 ---
 
 # シークレット

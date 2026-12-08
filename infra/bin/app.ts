@@ -4,11 +4,14 @@ import * as cdk from 'aws-cdk-lib';
 import { DynamoDBStack } from '../lib/dynamodb-stack';
 import { SecretsStack } from '../lib/secrets-stack';
 import { S3Stack } from '../lib/s3-stack';
-import { WebECRStack, BatchECRStack } from '../lib/ecr-stacks';
+import { WebECRStack, BatchECRStack, DevSyncECRStack } from '../lib/ecr-stacks';
 import { LambdaStack } from '../lib/lambda-stack';
 import { CloudFrontStack } from '../lib/cloudfront-stack';
 import { BatchStack } from '../lib/batch-stack';
 import { GitHubActionsStack } from '../lib/github-actions-stack';
+import { DevSyncStack } from '../lib/dev-sync-stack';
+import { DevSyncSourceReaderStack } from '../lib/dev-sync-source-reader-stack';
+import { MANIFEST } from '../lib/dev-sync-manifest';
 import { service } from '../lib/service';
 import { getBatchJobQueueArn, getBatchJobDefinitionArn } from '@nagiyu/infra-common';
 
@@ -154,6 +157,41 @@ const cloudFrontStack = new CloudFrontStack(
 
 // CloudFront は Lambda に依存
 cloudFrontStack.addDependency(lambdaStack);
+
+// prod の DynamoDB を dev へ写す同期 (dev-sync)。Lambda と ECR は dev アカウントにだけ、
+// prod のテーブルを読むロールは prod アカウントにだけ置く
+if (env === 'dev') {
+  const devSyncEcrStack = new DevSyncECRStack(
+    app,
+    `NagiyuNiconicoMylistAssistantDevSyncECR${envSuffix}`,
+    {
+      environment: env,
+      env: stackEnv,
+      description: `Niconico Mylist Assistant dev-sync ECR - ${env} environment`,
+    }
+  );
+
+  const devSyncStack = new DevSyncStack(app, `NagiyuNiconicoMylistAssistantDevSync${envSuffix}`, {
+    environment: 'dev',
+    ecrRepositoryName: devSyncEcrStack.repository.repositoryName,
+    manifest: MANIFEST,
+    env: stackEnv,
+    description: `Niconico Mylist Assistant dev-sync Lambda + EventBridge Scheduler - ${env} environment`,
+  });
+  // dev-sync は dev-sync ECR のイメージを使う
+  devSyncStack.addDependency(devSyncEcrStack);
+}
+
+if (env === 'prod') {
+  new DevSyncSourceReaderStack(
+    app,
+    `NagiyuNiconicoMylistAssistantDevSyncSourceReader${envSuffix}`,
+    {
+      env: stackEnv,
+      description: `Niconico Mylist Assistant dev-sync source reader role - ${env} environment`,
+    }
+  );
+}
 
 // このリポジトリの GitHub Actions 用のロール。ほかのスタックとは独立していて、最初の 1 回は画面から作る
 new GitHubActionsStack(app, `${service.stackPrefix}GitHubActions${envSuffix}`, {
