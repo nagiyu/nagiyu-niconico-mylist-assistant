@@ -6,7 +6,7 @@ sources:
   - batch/Dockerfile
   - batch/package.json
   - batch/src/lib/job-environment.ts
-sources_hash: 4c032e4ea6f1d42262b2b26424fca7398a336a1c64ac30a13c2953904ed3f4e0
+sources_hash: 2ea733eb542e6cb9560b37c500ca8758c5d4b32fac744af4128d8df33ddadf06
 ---
 
 # バッチの実行環境
@@ -44,7 +44,7 @@ sources_hash: 4c032e4ea6f1d42262b2b26424fca7398a336a1c64ac30a13c2953904ed3f4e0
 | コンテナのイメージ | バッチ用の ECR リポジトリの、デプロイ時の環境変数 `IMAGE_TAG` のタグ。なければデプロイが失敗する |
 | ログの保持期間 | 1 週間 (ログのストリームの接頭辞は `batch`)。スタックを消すと一緒に消える |
 | スクリーンショットの保持期間 | 7 日で自動で削除 |
-| バケットの設定 | バージョニングなし。スタックを消してもバケットは残す。暗号化・パブリックアクセスの遮断・HTTPS の強制は[サービスの S3 バケット](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/service-bucket.md)が固定する |
+| バケットの設定 | バージョニングなし。スタックを消すと、prod ではバケットを残し、dev ではオブジェクトごと消す。暗号化・パブリックアクセスの遮断・HTTPS の強制は[サービスの S3 バケット](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/service-bucket.md)が固定する |
 
 - イメージは Playwright の公式イメージ (jammy) を土台にし、Node だけ公式のバイナリの 26.13.0 に差し替えて、ビルドの中で sha256 を検証している。起動のコマンドは `node batch/dist/index.js`
 - タグは `Application` が `nagiyu`、`Service` が `niconico-mylist-assistant`、`Environment` が環境名
