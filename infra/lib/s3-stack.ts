@@ -30,8 +30,9 @@ export class S3Stack extends cdk.Stack {
     // スクリーンショット保存用バケット
     this.screenshotBucket = createServiceBucket(this, 'ScreenshotBucket', {
       bucketName: `nagiyu-niconico-mylist-assistant-screenshots-${environment}`,
-      removalPolicy: cdk.RemovalPolicy.RETAIN, // 本番データ保護のため RETAIN
-      autoDeleteObjects: false,
+      // prod はデータを守るため残す。dev は環境を作り直せるよう、オブジェクトごと消す
+      removalPolicy: environment === 'prod' ? cdk.RemovalPolicy.RETAIN : cdk.RemovalPolicy.DESTROY,
+      autoDeleteObjects: environment !== 'prod',
       lifecycleRules: [
         {
           id: 'DeleteOldScreenshots',

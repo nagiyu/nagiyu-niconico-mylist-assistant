@@ -5,7 +5,7 @@ sources:
   - infra/lib/policies/web-runtime-policy.ts
   - infra/lib/policies/batch-runtime-policy.ts
   - .github/workflows/deploy.yml
-sources_hash: 9ab071ec422f96ae82d1fb1742ca27011dcff8641a3cf4ebd48a7f465f6f4efb
+sources_hash: 73195cb801fbc0c198d860a370d7f6a1a747652b1cd57987b53e8c7605decd14
 ---
 
 # シークレット
@@ -71,4 +71,4 @@ sources_hash: 9ab071ec422f96ae82d1fb1742ca27011dcff8641a3cf4ebd48a7f465f6f4efb
         --region us-east-1
     ```
 
-3. アプリケーションをデプロイし直す (`deploy.yml` を手で起動する)。環境変数にはデプロイ時の値が入るため、上書きしただけでは Web とバッチに反映されない
+3. アプリケーションをデプロイし直す (`deploy.yml` を手で起動する。dev では、ロックの持ち主にする PR 番号を渡す ([dev のロック](../deploy.md#dev-のロック)))。環境変数にはデプロイ時の値が入るため、上書きしただけでは Web とバッチに反映されない
