@@ -1,6 +1,20 @@
 import * as cdk from 'aws-cdk-lib';
+import * as ecr from 'aws-cdk-lib/aws-ecr';
 import { Construct } from 'constructs';
 import { EcrStackBase, EcrStackBaseProps } from '@nagiyu/infra-common';
+
+/**
+ * dev のリポジトリを、イメージが残っていても、スタックの削除で消せるようにする。
+ *
+ * `EcrStackBase` は dev の削除ポリシーを DESTROY にするが、`EmptyOnDelete` を付けないため、
+ * イメージが残っていると削除に失敗し、dev の環境を作り直せない。prod はイメージごと残す。
+ */
+function emptyOnDeleteInDev(repository: ecr.Repository, environment: string): void {
+  if (environment === 'prod') {
+    return;
+  }
+  (repository.node.defaultChild as ecr.CfnRepository).emptyOnDelete = true;
+}
 
 export interface WebECRStackProps extends cdk.StackProps {
   environment: string;
@@ -20,6 +34,7 @@ export class WebECRStack extends EcrStackBase {
     };
 
     super(scope, id, baseProps);
+    emptyOnDeleteInDev(this.repository, environment);
   }
 }
 
@@ -42,6 +57,7 @@ export class BatchECRStack extends EcrStackBase {
     };
 
     super(scope, id, baseProps);
+    emptyOnDeleteInDev(this.repository, environment);
   }
 }
 
@@ -63,5 +79,6 @@ export class DevSyncECRStack extends EcrStackBase {
     };
 
     super(scope, id, baseProps);
+    emptyOnDeleteInDev(this.repository, environment);
   }
 }
