@@ -36,20 +36,6 @@ export class DynamoDBStack extends cdk.Stack {
       removalPolicy: environment === 'prod' ? cdk.RemovalPolicy.RETAIN : cdk.RemovalPolicy.DESTROY,
     });
 
-    // GSI1: ユーザークエリ用
-    this.table.addGlobalSecondaryIndex({
-      indexName: 'GSI1',
-      partitionKey: {
-        name: 'GSI1PK',
-        type: dynamodb.AttributeType.STRING,
-      },
-      sortKey: {
-        name: 'GSI1SK',
-        type: dynamodb.AttributeType.STRING,
-      },
-      projectionType: dynamodb.ProjectionType.ALL,
-    });
-
     // タグ
     cdk.Tags.of(this.table).add('Application', 'nagiyu');
     cdk.Tags.of(this.table).add('Service', 'niconico-mylist-assistant');
@@ -66,11 +52,6 @@ export class DynamoDBStack extends cdk.Stack {
     new cdk.CfnOutput(this, 'TableArn', {
       value: this.table.tableArn,
       description: 'DynamoDB Table ARN',
-    });
-
-    new cdk.CfnOutput(this, 'GSI1IndexName', {
-      value: 'GSI1',
-      description: 'GSI1 Index Name',
     });
   }
 }
