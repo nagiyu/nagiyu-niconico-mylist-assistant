@@ -2,8 +2,6 @@
  * BatchJob Entity
  *
  * バッチジョブのステータスと結果を管理するエンティティ
- *
- * @see api-spec.md Section 5.4
  */
 
 import type { EntityPatch } from '@nagiyu/aws';
