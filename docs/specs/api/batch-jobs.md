@@ -3,7 +3,7 @@ sources:
   - web/src/app/api/batch/status/[jobId]/route.ts
   - core/src/db/batch-jobs.ts
   - core/src/mappers/batch-job.mapper.ts
-sources_hash: e2c5f18e6aa2c28c358a2fdcdc80298b9cfeffa73e0d89114d3593ed21660a81
+sources_hash: 5a014fd0c2a8326a00559835956b563a4531db9cf6224299cc199c041b71d54c
 ---
 
 # ジョブ API

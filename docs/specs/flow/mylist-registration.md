@@ -8,7 +8,7 @@ sources:
   - web/public/sw.js
   - batch/src/index.ts
   - batch/src/lib/web-push-client.ts
-sources_hash: b7189ff27959d900b7f40d39b48d33abb91996b358211b5b661dd64b43a2cd8d
+sources_hash: c94d86742ef14e6e57c1bc6c21256ac28402afc880458c747d8fc82da9bc331a
 ---
 
 # マイリスト登録の経路

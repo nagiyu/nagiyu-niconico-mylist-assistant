@@ -65,7 +65,7 @@ self.addEventListener('notificationclick', (event) => {
 
   event.notification.close();
 
-  // クリック時のURL（デフォルトはマイリスト登録ページ）
+  // クリック時のURL（デフォルトは動画管理画面）
   const urlToOpen = event.notification.data?.url || '/mylist';
 
   event.waitUntil(

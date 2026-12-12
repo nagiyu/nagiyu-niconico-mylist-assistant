@@ -6,7 +6,7 @@ sources:
   - web/src/lib/niconico-session/index.ts
   - core/src/job-input/job-input.ts
   - core/src/db/videos.ts
-sources_hash: b6381c3fe326b04e31d44edc714edf559863e8ed8d19d92e5147b69554c706a8
+sources_hash: 05db636b10840f0d6fa1f4958b3cc249ac45d247fa5919ba4cf8fac87576daa9
 ---
 
 # マイリスト登録 API

@@ -30,13 +30,11 @@ export interface BatchStackProps extends cdk.StackProps {
  * niconico-mylist-assistant サービス用の AWS Batch スタック
  *
  * Fargate を使用した AWS Batch 環境を構築します。
- * 最小リソース設定（vCPU 0.25, メモリ 512 MB）で、
- * ダミー処理を実行するための基盤を提供します（Milestone 1）。
+ * ジョブはマイリストへの一括登録を実行します。
  *
  * セキュリティ設定:
  * - BatchRuntimePolicy に Secrets Manager の権限を付与
  * - ENCRYPTION_SECRET_NAME 環境変数で暗号化キーを参照
- * - タイムアウトは900秒（15分）に設定（Milestone 5 では1800秒に延長予定）
  */
 export class BatchStack extends cdk.Stack {
   public readonly jobQueueArn: string;

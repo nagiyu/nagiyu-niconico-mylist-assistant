@@ -3,7 +3,7 @@ sources:
   - core/src/entities/video.entity.ts
   - core/src/mappers/video.mapper.ts
   - core/src/db/videos.ts
-sources_hash: 511ffbcaaa51573ba3af18d20c1f4d4d345211ede5dd54e9899d3b52b5ad878e
+sources_hash: bc64efb0e0c2fafd9b156a029dcc054f726ac4d49b56f2fda87b7904ae659b5c
 ---
 
 # 動画基本情報

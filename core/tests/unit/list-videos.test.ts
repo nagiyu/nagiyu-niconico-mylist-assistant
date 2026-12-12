@@ -788,7 +788,7 @@ describe('listVideosWithSettings', () => {
 
   // --- スキップ除外フィルタの回帰テスト ---
   // バグ修正: isSkip=false のとき「設定なし動画を候補から除外」していた不具合の回帰テスト
-  // USER_SETTING は UI 操作時のみ作成されるため、設定を持たない動画（＝スキップ指定なし）は
+  // USER_SETTING はユーザーごとに作られるため、設定を持たない動画（＝スキップ指定なし）は
   // skipExclude 時に候補に含めるべきである。
 
   it('【回帰】isSkip=false のとき設定レコードを持たない動画が候補に残る', async () => {
@@ -929,7 +929,7 @@ describe('listVideosWithSettings', () => {
 
   // --- お気に入り以外フィルタの回帰テスト ---
   // バグ修正: isFavorite=false のとき「設定なし動画を除外」していた不具合の回帰テスト
-  // USER_SETTING は UI 操作時のみ作成されるため、設定を持たない動画は「お気に入りでない」として扱う。
+  // USER_SETTING はユーザーごとに作られるため、設定を持たない動画は「お気に入りでない」として扱う。
 
   const createSetting = (videoId: string, isFavorite: boolean, isSkip: boolean) => ({
     PK: 'USER#user123',
