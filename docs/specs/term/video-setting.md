@@ -3,7 +3,7 @@ sources:
   - core/src/entities/user-setting.entity.ts
   - core/src/mappers/user-setting.mapper.ts
   - core/src/db/videos.ts
-sources_hash: 9c6b01b5f1488285313c25ad46c9e53caa3ed431749c21cda819eb32cdb8c59a
+sources_hash: 8d3ae4c15142522577db7d240f9654ac3d87253b114473a7fcb2735d0a5d9c80
 ---
 
 # ユーザー設定 (お気に入り・スキップ・メモ)
