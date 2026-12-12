@@ -12,7 +12,7 @@ sources:
   - core/src/repositories/dynamodb-video.repository.ts
   - core/src/repositories/dynamodb-user-setting.repository.ts
   - core/src/types/index.ts
-sources_hash: e1fd4703c4f3760d516b2a05099801089eaa6d3ca52716e41a67d94fe940b115
+sources_hash: 77b83d72ba4fe0b0a14a1b62c6ae786cd951c2d1c0a292445543f36295891076
 ---
 
 # 単一テーブル
@@ -57,7 +57,7 @@ sources_hash: e1fd4703c4f3760d516b2a05099801089eaa6d3ca52716e41a67d94fe940b115
 | ジョブの 1 件 | PK と SK を指定した GetItem |
 | ニコニコのセッション | PK と `CREDENTIAL#niconico` を指定した GetItem |
 
-- インデックス `GSI1` (PK が `GSI1PK`、SK が `GSI1SK`、すべての項目を射影) を持つが、このサービスのコードは `GSI1PK` と `GSI1SK` をどの項目にも書かず、`GSI1` を使う取得もない
+- インデックスは持たない。取得は、すべて主キーで行う
 - 読むときは、現在の名前の属性がなければ、旧い形式の属性名 (先頭が小文字の `videoId` など) も受け付ける
 
 ## 項目
