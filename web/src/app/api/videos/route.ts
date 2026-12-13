@@ -16,7 +16,6 @@ import { createWithApiErrorReportingBody } from '@/lib/api-error-reporting';
  * ユーザーの動画データを一覧で取得します。
  * ページネーション（offset/limit方式）とフィルタリング（お気に入り、スキップ）に対応しています。
  *
- * @see api-spec.md Section 3.2.1
  * @param request - Next.js リクエストオブジェクト
  * @returns 動画一覧レスポンス
  */

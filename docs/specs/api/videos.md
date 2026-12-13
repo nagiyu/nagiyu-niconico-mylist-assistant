@@ -4,7 +4,7 @@ sources:
   - web/src/app/api/videos/[id]/route.ts
   - web/src/app/api/videos/[id]/settings/route.ts
   - core/src/db/videos.ts
-sources_hash: d88a51263507f607e330709cb2542d8981dc4747465fb1ed783aa36d2a8541ca
+sources_hash: ff83d68763db437791042fca81c23ad3d487c871bef7573087c2bcc05564284a
 ---
 
 # 動画 API

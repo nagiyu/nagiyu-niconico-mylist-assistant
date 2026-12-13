@@ -222,16 +222,16 @@ export async function listVideosWithSettings(
   let filteredVideos = mergedVideos;
   if (isFavorite !== undefined) {
     // お気に入りフィルタ: 設定なしの動画は「お気に入りでない」として扱う
-    // USER_SETTING は画面で操作したときにしか作られず、取り込んだだけの動画は設定を持たない。
-    // 設定なしを除外すると、isFavorite=false のとき取り込んだだけの動画が一覧から消えてしまう。
+    // 動画基本情報は全ユーザー共通で、USER_SETTING はユーザーごとに作られる。
+    // ほかのユーザーが取り込んだ動画は、このユーザーの設定を持たない。
+    // 設定なしを除外すると、isFavorite=false のとき、それらの動画が一覧から消えてしまう。
     filteredVideos = filteredVideos.filter(
       (video) => (video.userSetting?.isFavorite ?? false) === isFavorite
     );
   }
   if (isSkip === false) {
     // スキップ除外: 明示的に isSkip=true のものだけを除外し、設定なしの動画は候補に含める
-    // スキップ設定は UI 操作時のみ USER_SETTING レコードが作成されるため、
-    // 設定レコードを持たない動画の大多数はスキップ指定していない（＝候補に含めるべき）動画である。
+    // 設定レコードを持たない動画は、このユーザーがスキップ指定していない（＝候補に含めるべき）動画である。
     // お気に入りと同じく「設定なし＝スキップ指定なし」として扱う。
     filteredVideos = filteredVideos.filter((video) => video.userSetting?.isSkip !== true);
   } else if (isSkip === true) {

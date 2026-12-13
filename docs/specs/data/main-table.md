@@ -12,7 +12,7 @@ sources:
   - core/src/repositories/dynamodb-video.repository.ts
   - core/src/repositories/dynamodb-user-setting.repository.ts
   - core/src/types/index.ts
-sources_hash: 77b83d72ba4fe0b0a14a1b62c6ae786cd951c2d1c0a292445543f36295891076
+sources_hash: 1b65a5fef2bb26d55644c25f3baa9aab75c3d5a3c988b469e0c47da42cfed035
 ---
 
 # 単一テーブル

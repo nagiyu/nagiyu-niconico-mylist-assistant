@@ -9,7 +9,7 @@ export interface SecretsStackProps extends cdk.StackProps {
 /**
  * Niconico Mylist Assistant Secrets Stack
  *
- * パスワード暗号化用の共有キーと VAPID キーを Secrets Manager で管理します。
+ * ニコニコ動画のセッションの暗号化用の共有キーと VAPID キーを Secrets Manager で管理します。
  * - 暗号化キーは AES-256-GCM 用の32バイトランダム値を自動生成します。
  * - VAPID キーは PLACEHOLDER 値で作成し、後で実際の値に上書きします。
  */
@@ -27,7 +27,7 @@ export class SecretsStack extends cdk.Stack {
     // 32文字以上のランダム文字列を生成し、UTF-8バイト列として先頭32バイトを使用
     this.encryptionSecret = new secretsmanager.Secret(this, 'EncryptionSecret', {
       secretName: `nagiyu-niconico-mylist-assistant-shared-secret-key-${environment}`,
-      description: 'Shared encryption key for password encryption (AES-256-GCM)',
+      description: 'Shared encryption key for niconico session encryption (AES-256-GCM)',
       generateSecretString: {
         passwordLength: 32,
         excludeCharacters: '',

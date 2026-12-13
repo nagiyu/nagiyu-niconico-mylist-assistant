@@ -15,7 +15,6 @@ interface RouteParams {
  * ジョブIDで指定されたバッチジョブのステータスと結果を取得します。
  * リポジトリは core の db 関数経由で取得するため、USE_IN_MEMORY_DB の切り替えが効きます。
  *
- * @see api-spec.md Section 4.2
  * @param request - Next.js リクエストオブジェクト
  * @param params - ルートパラメータ（jobId）
  * @returns バッチジョブステータスレスポンス

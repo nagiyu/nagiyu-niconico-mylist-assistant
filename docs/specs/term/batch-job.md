@@ -4,7 +4,7 @@ sources:
   - core/src/entities/batch-job.entity.ts
   - core/src/mappers/batch-job.mapper.ts
   - batch/src/lib/job-status.ts
-sources_hash: f8f44ffb978a9f32f5cc47966603e28b36b7b0b5e5e09e7424544007b6b2eeb1
+sources_hash: 55ab39d413d8ab596d7f737f0f9ec201bd1d27d3bc4986a7ff83b9bcaecfa276
 ---
 
 # マイリスト登録ジョブ
