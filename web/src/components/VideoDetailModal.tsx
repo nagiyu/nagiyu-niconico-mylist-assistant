@@ -20,7 +20,7 @@ import {
   Favorite,
   FavoriteBorder,
   RemoveCircle,
-  RemoveCircleOutlined,
+  RemoveCircleOutlineOutlined,
   Delete,
   OpenInNew,
 } from '@mui/icons-material';
@@ -341,7 +341,7 @@ export default function VideoDetailModal({
               <Button
                 variant={isSkip ? 'solid' : 'outline'}
                 color={isSkip ? 'warning' : 'neutral'}
-                startIcon={isSkip ? <RemoveCircle /> : <RemoveCircleOutlined />}
+                startIcon={isSkip ? <RemoveCircle /> : <RemoveCircleOutlineOutlined />}
                 onClick={handleToggleSkip}
                 disabled={isSaving}
               >
