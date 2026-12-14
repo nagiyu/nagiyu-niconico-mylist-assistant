@@ -39,6 +39,9 @@ description: Niconico Mylist Assistant の探索的テストの、サービス�
 - seed 動画のサムネイルは `https://example.com/*.jpg` なので、route で 1x1 の PNG を返す。
 - ニコニコの実 API は読み取りなら動く (検索、`sm9` の getthumbinfo)。外部への書き込み (マイリスト登録の実行) はしない。取り込みの失敗の表示は、`sm999999999` を取り込むと見られる。
 - 更新中で無効になったボタンへのクリックは、`page.mouse.click` を座標で打って確かめる。`force` のクリックはカードを開いてしまう。
+- `/api/push/vapid-public-key` は `.env.test` のままでは必ず 500 になり、ホームの「通知設定」は失敗の alert を出す。探索の環境だけで起きる。
+- `/mylist/status/<存在しない ID>` は `console.error` を出すので、dev のオーバーレイに Issue の印が出る。404 の表示自体は正しい。
+- 登録画面の「登録する最大動画数」は `type=number` なので、Playwright の `fill('abc')` は例外で止まる。数字でない入力は `keyboard.type` で打つ。
 
 ### 勘所の足し方
 
