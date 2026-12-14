@@ -2,10 +2,10 @@
 sources:
   - web/src/app/page.tsx
   - web/src/app/layout.tsx
-  - web/src/middleware.ts
+  - web/src/proxy.ts
   - web/src/components/HomePageClient.tsx
   - web/src/components/NotificationPermissionButton.tsx
-sources_hash: ebe07acc34a6485ba1845ac94d57a3ad87b5383e580bd22d36babb45a6bc4e93
+sources_hash: 3b74f3c27b358d0cbaef9020e46305f408b3b7e1a2f2c6a81dc0db1f2697ab2e
 ---
 
 # ホーム画面

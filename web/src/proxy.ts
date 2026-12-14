@@ -2,7 +2,7 @@ import { auth } from './auth';
 import { createAuthMiddleware } from '@nagiyu/nextjs/middleware';
 
 /**
- * niconico-mylist-assistant サービスのミドルウェア
+ * niconico-mylist-assistant サービスのプロキシ
  *
  * Auth サービスから発行された JWT を検証し、未認証ユーザーを
  * Auth サービスのサインインページにリダイレクトする。
