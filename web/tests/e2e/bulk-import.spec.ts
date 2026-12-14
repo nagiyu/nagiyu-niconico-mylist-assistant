@@ -12,9 +12,9 @@ test.describe.configure({ mode: 'serial' });
 
 // 未認証時の 401 は SKIP_AUTH_CHECK=true の E2E 環境では再現できないため、
 // tests/unit/app/api/videos/bulk-import/route.test.ts のユニットテストで検証する
-// （未認証時に middleware がリダイレクトする経路とは別に、この API route 自身が
-// getSession() で 401 を返す経路がある。この経路は middleware を経由しないため、
-// middleware のユニットテストでは担保できない）。
+// （未認証時に proxy がリダイレクトする経路とは別に、この API route 自身が
+// getSession() で 401 を返す経路がある。この経路は proxy を経由しないため、
+// proxy のユニットテストでは担保できない）。
 
 test.describe('Bulk Import API', () => {
   test.beforeEach(async ({ page, request }) => {
