@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Container, Typography, Box } from '@mui/material';
+import { Container, Typography, Box, Snackbar, Alert } from '@mui/material';
 import { Button } from '@nagiyu/ui';
 import { usePushSubscription } from '@nagiyu/react';
 import NotificationsIcon from '@mui/icons-material/Notifications';
@@ -24,6 +24,12 @@ export default function HomePageClient({
 }: HomePageClientProps) {
   const [openNotificationDialog, setOpenNotificationDialog] = useState(false);
 
+  const [notification, setNotification] = useState<{
+    open: boolean;
+    severity: 'success' | 'error';
+    message: string;
+  }>({ open: false, severity: 'success', message: '' });
+
   const { supported, subscribed, subscribe } = usePushSubscription();
 
   const handleOpenNotificationDialog = () => {
@@ -37,14 +43,22 @@ export default function HomePageClient({
   const handleRequestNotificationPermission = async () => {
     try {
       await subscribe();
-      alert('通知が有効になりました！');
+      setNotification({ open: true, severity: 'success', message: '通知が有効になりました！' });
     } catch (error) {
       console.error('Error requesting notification permission:', error);
       const detail = error instanceof Error ? `: ${error.message}` : '';
-      alert(`通知の有効化に失敗しました${detail}`);
+      setNotification({
+        open: true,
+        severity: 'error',
+        message: `通知の有効化に失敗しました${detail}`,
+      });
     }
 
     handleCloseNotificationDialog();
+  };
+
+  const handleCloseNotification = () => {
+    setNotification((prev) => ({ ...prev, open: false }));
   };
 
   return (
@@ -98,6 +112,22 @@ export default function HomePageClient({
             </Button>
           </Box>
         )}
+
+        {/* ジョブステータスの画面と知らせ方をそろえ、ブラウザの alert で操作を止めない */}
+        <Snackbar
+          open={notification.open}
+          autoHideDuration={6000}
+          onClose={handleCloseNotification}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        >
+          <Alert
+            onClose={handleCloseNotification}
+            severity={notification.severity}
+            sx={{ width: '100%' }}
+          >
+            {notification.message}
+          </Alert>
+        </Snackbar>
       </Box>
     </Container>
   );

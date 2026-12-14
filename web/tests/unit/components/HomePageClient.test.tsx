@@ -93,7 +93,7 @@ beforeEach(() => {
     subscribed: false,
     subscribe: mockSubscribe,
   });
-  // window.alert をモック化（jsdom は alert を実装しない）
+  // alert で知らせていないことを確かめるためにモック化する（jsdom は alert を実装しない）
   global.alert = jest.fn();
 });
 
@@ -264,7 +264,7 @@ describe('HomePageClient 通知ダイアログ', () => {
     expect(screen.queryByTestId('notification-dialog')).not.toBeInTheDocument();
   });
 
-  it('通知を有効にするボタンクリックで subscribe が呼ばれ成功時に alert が表示される', async () => {
+  it('通知を有効にするボタンクリックで subscribe が呼ばれ成功時に Snackbar で知らせる', async () => {
     mockSubscribe.mockResolvedValue(undefined);
 
     render(
@@ -284,14 +284,16 @@ describe('HomePageClient 通知ダイアログ', () => {
 
     await waitFor(() => {
       expect(mockSubscribe).toHaveBeenCalledTimes(1);
-      expect(global.alert).toHaveBeenCalledWith('通知が有効になりました！');
+      expect(screen.getByRole('alert')).toHaveTextContent('通知が有効になりました！');
     });
+    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-colorSuccess');
+    expect(global.alert).not.toHaveBeenCalled();
 
     // ダイアログが閉じる
     expect(screen.queryByTestId('notification-dialog')).not.toBeInTheDocument();
   });
 
-  it('subscribe が失敗した場合にエラーメッセージを alert で表示する', async () => {
+  it('subscribe が失敗した場合にエラーメッセージを Snackbar で知らせる', async () => {
     mockSubscribe.mockRejectedValue(new Error('通知権限が拒否されました'));
 
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -312,11 +314,39 @@ describe('HomePageClient 通知ダイアログ', () => {
     fireEvent.click(screen.getByTestId('dialog-request'));
 
     await waitFor(() => {
-      expect(global.alert).toHaveBeenCalledWith(
+      expect(screen.getByRole('alert')).toHaveTextContent(
         '通知の有効化に失敗しました: 通知権限が拒否されました'
       );
     });
+    expect(screen.getByRole('alert')).toHaveClass('MuiAlert-colorError');
+    expect(global.alert).not.toHaveBeenCalled();
 
     consoleSpy.mockRestore();
+  });
+
+  it('Snackbar の閉じるボタンで知らせが閉じる', async () => {
+    mockSubscribe.mockResolvedValue(undefined);
+
+    render(
+      <HomePageClient
+        isAuthenticated={true}
+        userName="テストユーザー"
+        appUrl="https://niconico.nagiyu.com"
+        authUrl="https://auth.nagiyu.com"
+      />
+    );
+
+    fireEvent.click(screen.getByText('通知設定'));
+    fireEvent.click(screen.getByTestId('dialog-request'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
   });
 });

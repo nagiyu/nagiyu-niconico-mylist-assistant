@@ -5,7 +5,7 @@ sources:
   - web/src/middleware.ts
   - web/src/components/HomePageClient.tsx
   - web/src/components/NotificationPermissionButton.tsx
-sources_hash: ebe07acc34a6485ba1845ac94d57a3ad87b5383e580bd22d36babb45a6bc4e93
+sources_hash: 74da5f24e03ef298c2dc19899f3d989f3607dcd409b9cfd85fc80b35fd16e4cb
 ---
 
 # ホーム画面
@@ -48,7 +48,7 @@ sources_hash: ebe07acc34a6485ba1845ac94d57a3ad87b5383e580bd22d36babb45a6bc4e93
 |---|---|
 | 各画面へのボタン | その画面に移る |
 | 通知設定 | ダイアログを開く |
-| 通知を有効にする | `usePushSubscription` の `subscribe` を呼ぶ。ブラウザの通知の許可を求め、許可されれば Web Push を購読して[Push API](../api/push.md)へ送る (nagiyu/nagiyu-common の `docs/web-push.md` の購読)。結果はブラウザの警告で知らせる (成功は「通知が有効になりました!」、失敗は「通知の有効化に失敗しました」に理由を添えたもの)。どちらもダイアログを閉じる |
+| 通知を有効にする | `usePushSubscription` の `subscribe` を呼ぶ。ブラウザの通知の許可を求め、許可されれば Web Push を購読して[Push API](../api/push.md)へ送る (nagiyu/nagiyu-common の `docs/web-push.md` の購読)。結果は画面下の Snackbar で知らせる (成功は「通知が有効になりました!」、失敗は「通知の有効化に失敗しました」に理由を添えたもの)。Snackbar は 6 秒で消え、閉じるボタンでも消せる。どちらもダイアログを閉じる |
 
 - 購読の宛先は、マイリスト登録を依頼するとき画面が添える ([マイリスト登録の経路](../flow/mylist-registration.md))。ここで有効にした購読が、完了の通知の宛先になる
 
