@@ -3,7 +3,12 @@
 import { Card, CardMedia, CardContent, Typography, Box, IconButton, Tooltip } from '@mui/material';
 import { Chip } from '@nagiyu/ui';
 import { formatJstDate } from '@nagiyu/common';
-import { Favorite, FavoriteBorder, RemoveCircle, RemoveCircleOutlined } from '@mui/icons-material';
+import {
+  Favorite,
+  FavoriteBorder,
+  RemoveCircle,
+  RemoveCircleOutlineOutlined,
+} from '@mui/icons-material';
 import type { VideoData } from '@nagiyu/niconico-mylist-assistant-core';
 
 interface VideoCardProps {
@@ -138,7 +143,7 @@ export default function VideoCard({
                 color={isSkip ? 'warning' : 'default'}
                 aria-label={isSkip ? 'スキップ解除' : 'スキップに設定'}
               >
-                {isSkip ? <RemoveCircle /> : <RemoveCircleOutlined />}
+                {isSkip ? <RemoveCircle /> : <RemoveCircleOutlineOutlined />}
               </IconButton>
             </span>
           </Tooltip>
