@@ -35,6 +35,8 @@ description: Niconico Mylist Assistant の探索的テストの、サービス�
     - `GET /api/niconico/session` を `{hasSession:true,validity:'valid'}` にする
     - `/api/mylist/register` と `/api/batch/status/**`
 - `/api/mylist/register` は、`.env.test` のままでも実 AWS の Batch に `SubmitJob` を送る。curl などで直に叩かず、必ず `page.route` でモックする。`GET /api/niconico/session` も、セッションを入れたあとは実 AWS (Secrets Manager) を呼んで復号しようとする。
+    - 抜けを防ぐため、`page.route('**/api/mylist/register', …)` で既定は 599 を返しておき、成功などを見たいときだけ `unroute` して張り直す。
+- 取得の応答が遅れたときの競合は、`page.route` で GET だけを数秒遅らせると見られる (動画詳細は `**/api/videos/smXXXX`、メモなどの保存は `**/api/videos/*/settings`、ジョブの状態は `**/api/batch/status/**`)。
 - seed 動画は同じ時刻に作られるので、一覧の並びのどこに来るかは ID から決まらない。カードは、表示されている題 (h3) の文字で特定する。
 - seed 動画のサムネイルは `https://example.com/*.jpg` なので、route で 1x1 の PNG を返す。
 - ニコニコの実 API は読み取りなら動く (検索、`sm9` の getthumbinfo)。外部への書き込み (マイリスト登録の実行) はしない。取り込みの失敗の表示は、`sm999999999` を取り込むと見られる。
