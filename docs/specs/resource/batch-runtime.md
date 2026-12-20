@@ -47,15 +47,15 @@ sources_hash: 5ef4637f395c5d07b6606967e38434e10116ee264a4a3f1acb3bfe4dc94efebd
 | バケットの設定 | バージョニングなし。スタックを消すと、prod ではバケットを残し、dev ではオブジェクトごと消す。暗号化・パブリックアクセスの遮断・HTTPS の強制は[サービスの S3 バケット](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/service-bucket.md)が固定する |
 
 - イメージは Playwright の公式イメージ (jammy) を土台にし、Node を公式のバイナリのメジャー 26 の最新 (マイナーとパッチは、ビルドの時点で nodejs.org の `latest-v26.x/` が指す版) に差し替える。メジャーは `batch/Dockerfile` の `ARG NODE_VERSION` で持ち、取る場所、`SHASUMS256.txt` から行を選ぶ条件、ビルドの中の版の確かめが、この値を使う。同梱の Node は消し、`/usr/local` に置いた Node だけが残る。起動のコマンドは `node batch/dist/index.js`
-- 差し替えの版は、`latest-v26.x/` の `SHASUMS256.txt` から、ビルドするアーキテクチャ (x64 か arm64) の `.tar.gz` の行を 1 つ選んで決める。tarball は版の決まった `dist/v<版>/` から取り、選んだ行の sha256 で照合する。選んだ版はビルドのログに出す
+- 差し替えの版は、`latest-v26.x/` の `SHASUMS256.txt` から、ファイル名が `node-v<メジャー>.` で始まる、ビルドするアーキテクチャ (x64 か arm64) の `.tar.gz` の行を 1 つ選んで決める。tarball は版の決まった `dist/v<版>/` から取り、選んだ行の sha256 で照合する。選んだ版はビルドのログに出す
 - nodejs.org からの取得 (`SHASUMS256.txt` と tarball のそれぞれ) は、失敗したら、最初の 1 回に加えて 3 回まで再試行し (HTTP の 404 や接続の切断など、取得の失敗の種類によらない。sha256 の不一致は含まない)、尽きたらビルドが失敗する
 - 次のときは、ビルドが失敗する
     - ビルドするアーキテクチャが x64 でも arm64 でもない
-    - `SHASUMS256.txt` から tarball の行が 1 つに決まらない
+    - `SHASUMS256.txt` から `.tar.gz` の行が 1 つに決まらない
     - sha256 が合わない
     - 差し替えた `node --version` のメジャーが `ARG NODE_VERSION` と違う
     - 差し替えた `node --version` が選んだ版でない
-    - `npm --version` が動かない
+    - `npm --version` が 0 以外で終わる
 - タグは `Application` が `nagiyu`、`Service` が `niconico-mylist-assistant`、`Environment` が環境名
 
 ## 環境変数
@@ -107,11 +107,14 @@ sources_hash: 5ef4637f395c5d07b6606967e38434e10116ee264a4a3f1acb3bfe4dc94efebd
 | バッチのイメージの `/usr/local` の Node が、ビルドの時点で `latest-v26.x/` が指していた版である | dev 結合環境 |
 | ビルドのログに、選んだ Node の版が出る | 担保なし (デプロイの run の build のログで見る) |
 | ビルドするアーキテクチャが x64 でも arm64 でもないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
-| `SHASUMS256.txt` から tarball の行が 1 つに決まらないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
+| `SHASUMS256.txt` から `.tar.gz` の行が 1 つに決まらないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | sha256 が合わないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | 差し替えた `node --version` のメジャーが `ARG NODE_VERSION` と違うと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | 差し替えた `node --version` が選んだ版でないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
-| nodejs.org からの取得が失敗すると、再試行する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
+| 差し替えたあとの `npm --version` が 0 以外で終わると、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
+| `SHASUMS256.txt` の取得が失敗すると、再試行する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
+| tarball の取得が失敗すると、再試行する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
+| sha256 が合わないときは、再試行しない | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | nodejs.org からの取得が再試行し尽くしても失敗すると、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | 計算環境の最大 vCPU が、設定値の表のとおりである | dev 結合環境 |
 | 計算環境が、設定値の表の置き場所にある | dev 結合環境 |
@@ -145,6 +148,7 @@ sources_hash: 5ef4637f395c5d07b6606967e38434e10116ee264a4a3f1acb3bfe4dc94efebd
     - メジャーだけを決めるのは、[web](./web-runtime.md) と [dev-sync](./dev-sync-runtime.md) のイメージが、メジャーだけのタグのベースイメージで、作り直すたびにメジャーの中の最新が入るのにそろえるためである
     - 版は `latest-v26.x/` の `SHASUMS256.txt` で決め、tarball は版の決まった `dist/v<版>/` から取る。`latest-v26.x/` は最新の版のファイルしか置かない (2026-12-20 に、`latest-v26.x/` の 26.15.0 の tarball は x64・arm64 とも 404 だった) ので、`SHASUMS256.txt` を取ってから tarball を取るまでに新しい版が出ると、`latest-v26.x/` からは取れない
     - sha256 はリポジトリに固定せず、版を決めた `SHASUMS256.txt` の行で照合する。固定すると、新しい版が出たときに照合が合わずにビルドが落ちる (版も一緒に固定すれば、作り直しても版が変わらない)。改ざんへの備えは配布元から HTTPS で取ることに任せ、配布元そのものが改ざんされたときの備えは手放す
+    - nodejs.org からの取得は、失敗の種類によらず再試行する。一時的な失敗でビルドが落ちるのを避けるためで、HTTP の一時的な応答だけを再試行する形では、転送の途中の切断などで落ちる。版の決め方が誤っていたときの 404 も、再試行してから落ちる
     - 採らない案は次のとおり
 
         | 案 | 採らない理由 |
