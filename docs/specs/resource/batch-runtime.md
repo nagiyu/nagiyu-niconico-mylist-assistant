@@ -6,7 +6,7 @@ sources:
   - batch/Dockerfile
   - batch/package.json
   - batch/src/lib/job-environment.ts
-sources_hash: 2ea733eb542e6cb9560b37c500ca8758c5d4b32fac744af4128d8df33ddadf06
+sources_hash: fc8e6c09d190955a0cecd540cd66a1d21ffa4758a71546d780c680ff7a751cdd
 ---
 
 # バッチの実行環境
@@ -48,8 +48,13 @@ sources_hash: 2ea733eb542e6cb9560b37c500ca8758c5d4b32fac744af4128d8df33ddadf06
 
 - イメージは Playwright の公式イメージ (jammy) を土台にし、Node を公式のバイナリのメジャー 26 の最新 (マイナーとパッチは、ビルドの時点で nodejs.org の `latest-v26.x/` が指す版) に差し替える。メジャーは `batch/Dockerfile` の `ARG NODE_VERSION` で持ち、取る場所とビルドの中の版の確かめが、この値を使う。同梱の Node は消し、`/usr/local` に置いた Node だけが残る。起動のコマンドは `node batch/dist/index.js`
 - 差し替えの版は、`latest-v26.x/` の `SHASUMS256.txt` から、ビルドするアーキテクチャ (x64 か arm64) の tarball の行を 1 つ選んで決める。tarball は版の決まった `dist/v<版>/` から取り、選んだ行の sha256 で照合する。選んだ版はビルドのログに出す
-- nodejs.org からの取得は、失敗したら 3 回まで再試行し、尽きたらビルドが失敗する
-- ビルドするアーキテクチャが x64 でも arm64 でもないとき、行が 1 つに決まらないとき、sha256 が合わないとき、差し替えた `node --version` のメジャーが `ARG NODE_VERSION` と違うときか、選んだ版でないときは、ビルドが失敗する
+- nodejs.org からの取得は、失敗したら、最初の 1 回に加えて 3 回まで再試行し (失敗の種類によらない)、尽きたらビルドが失敗する
+- 次のときは、ビルドが失敗する
+    - ビルドするアーキテクチャが x64 でも arm64 でもない
+    - `SHASUMS256.txt` から tarball の行が 1 つに決まらない
+    - sha256 が合わない
+    - 差し替えた `node --version` のメジャーが `ARG NODE_VERSION` と違う
+    - 差し替えた `node --version` が選んだ版でない
 - タグは `Application` が `nagiyu`、`Service` が `niconico-mylist-assistant`、`Environment` が環境名
 
 ## 環境変数
@@ -99,13 +104,14 @@ sources_hash: 2ea733eb542e6cb9560b37c500ca8758c5d4b32fac744af4128d8df33ddadf06
 | バッチのイメージの中で、Playwright のブラウザが起動する | dev 結合環境 |
 | バッチのイメージの `node` が `/usr/local` の Node を指し、同梱の Node が残っていない | dev 結合環境 |
 | バッチのイメージの `/usr/local` の Node が、ビルドの時点で `latest-v26.x/` が指していた版である | dev 結合環境 |
-| ビルドのログに、選んだ Node の版が出る | 担保なし (デプロイの run の build のログで見る) |
+| ビルドのログに、選んだ Node の版が出る | dev 結合環境 |
+| ビルドするアーキテクチャが x64 でも arm64 でもないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | `SHASUMS256.txt` から tarball の行が 1 つに決まらないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | sha256 が合わないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | 差し替えた `node --version` のメジャーが `ARG NODE_VERSION` と違うと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
-| nodejs.org からの取得が再試行し尽くしても失敗すると、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | 差し替えた `node --version` が選んだ版でないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
-| ビルドするアーキテクチャが x64 でも arm64 でもないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
+| nodejs.org からの取得が失敗すると、再試行する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
+| nodejs.org からの取得が再試行し尽くしても失敗すると、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | 計算環境の最大 vCPU が、設定値の表のとおりである | dev 結合環境 |
 | 計算環境が、設定値の表の置き場所にある | dev 結合環境 |
 | ジョブキューの優先度が、設定値の表のとおりである | dev 結合環境 |
@@ -133,8 +139,9 @@ sources_hash: 2ea733eb542e6cb9560b37c500ca8758c5d4b32fac744af4128d8df33ddadf06
 - ジョブの資源は 1 vCPU・2,048 MB にする。ヘッドレスの Chromium を動かし、最大 100 件の登録を完走するために要る量である。下げるときは、ブラウザが起動して登録を完走することを確かめる
 - 計算環境の最大が 4 vCPU なのは、ジョブ 1 つが 1 vCPU を使うので、同時に動くジョブを最大 4 つにするため
 - Playwright の版は、npm のパッケージ (`playwright` と `@playwright/test`) と、Docker イメージのタグで同じにする。ずれると、イメージの中にその版のブラウザの実行ファイルがなく、コンテナが起動に失敗する
-- Node を差し替えるのは、Playwright の公式イメージに同梱の Node の版が、そのイメージが出た時点で決まり、あとから出た Node の修正版が、Playwright の新しいイメージが出るまで入らないため。メジャーだけを決めて、作り直すたびにメジャーの中の最新 (マイナーとパッチ) を入れる
-    - 最新が入るのは、キャッシュを使わずに作り直したときである。キャッシュがあると、差し替えの層が使い回されて、版が変わらない
+- Node を差し替えるのは、Playwright の公式イメージに同梱の Node の版が、そのイメージが出た時点で決まり、あとから出た Node の修正版が、Playwright の新しいイメージが出るまで入らないため。作り直すたびにメジャーの中の最新 (マイナーとパッチ) を入れる
+    - 最新が入るのは、キャッシュを使わずに作り直したときである。デプロイの build は、キャッシュを持たないランナーで、キャッシュを取り込まずに作るので、デプロイのたびにその時点の最新が入る。キャッシュのある手元のビルドでは、差し替えの層が使い回されて、版が変わらない
+    - メジャーだけを決めるのは、[web](./web-runtime.md) と [dev-sync](./dev-sync-runtime.md) のイメージが、メジャーだけのタグのベースイメージで、作り直すたびにメジャーの中の最新が入るのにそろえるためである
     - 版は `latest-v26.x/` の `SHASUMS256.txt` で決め、tarball は版の決まった `dist/v<版>/` から取る。`latest-v26.x/` は最新の版のファイルしか置かない (2026-12-20 に、`latest-v26.x/` の 26.15.0 の tarball は x64・arm64 とも 404 だった) ので、`SHASUMS256.txt` を取ってから tarball を取るまでに新しい版が出ると、`latest-v26.x/` からは取れない
     - sha256 はリポジトリに固定せず、版を決めた `SHASUMS256.txt` の行で照合する。固定すると、新しい版が出たときに照合が合わずにビルドが落ちる (版も一緒に固定すれば、作り直しても版が変わらない)。改ざんへの備えは配布元から HTTPS で取ることに任せ、配布元そのものが改ざんされたときの備えは手放す
     - 採らない案は次のとおり
