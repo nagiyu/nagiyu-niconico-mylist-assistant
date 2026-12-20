@@ -8,6 +8,7 @@ FROM mcr.microsoft.com/playwright:v1.65.1-jammy AS base
 # tarball は版の決まった dist/v<版>/ から取る。latest から取ると、途中で新しい版が出たときに 404 になる。
 # sha256 はリポジトリに固定せず (固定すると、新しい版が出たときに照合が合わない)、版を決めた SHASUMS256.txt の行で照合する。
 # 改ざんへの備えは配布元の HTTPS に任せる。
+# nodejs.org からの取得が一時的に失敗してもビルドを落とさないよう、失敗の種類によらず再試行する。
 # xz が入っていないため .tar.gz を使う。
 # CI は BuildKit を使わずビルドするため TARGETARCH が空になる。アーキテクチャは dpkg で判定する。
 ARG NODE_VERSION=26
@@ -17,7 +18,7 @@ RUN set -eux; \
       arm64) node_arch=arm64 ;; \
       *) echo "未対応のアーキテクチャです: $(dpkg --print-architecture)" >&2; exit 1 ;; \
     esac; \
-    curl -fsSL --retry 3 --retry-connrefused -o /tmp/SHASUMS256.txt "https://nodejs.org/dist/latest-v${NODE_VERSION}.x/SHASUMS256.txt"; \
+    curl -fsSL --retry 3 --retry-all-errors -o /tmp/SHASUMS256.txt "https://nodejs.org/dist/latest-v${NODE_VERSION}.x/SHASUMS256.txt"; \
     grep -E "^[0-9a-f]{64}  node-v${NODE_VERSION}\.[0-9]+\.[0-9]+-linux-${node_arch}\.tar\.gz\$" /tmp/SHASUMS256.txt > /tmp/node-sha256.txt || true; \
     if [ "$(wc -l < /tmp/node-sha256.txt)" != 1 ]; then \
       echo "SHASUMS256.txt から Node のファイルを 1 つに決められません: $(wc -l < /tmp/node-sha256.txt) 行" >&2; exit 1; \
@@ -25,7 +26,7 @@ RUN set -eux; \
     tarball="$(awk '{print $2}' /tmp/node-sha256.txt)"; \
     node_full="${tarball#node-v}"; \
     node_full="${node_full%-linux-*}"; \
-    curl -fsSL --retry 3 --retry-connrefused -o "/tmp/${tarball}" "https://nodejs.org/dist/v${node_full}/${tarball}"; \
+    curl -fsSL --retry 3 --retry-all-errors -o "/tmp/${tarball}" "https://nodejs.org/dist/v${node_full}/${tarball}"; \
     (cd /tmp && sha256sum -c node-sha256.txt); \
     apt-get purge -y nodejs; \
     tar -xzf "/tmp/${tarball}" -C /usr/local --strip-components=1 --no-same-owner; \
