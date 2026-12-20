@@ -1,27 +1,41 @@
 # ベースイメージ: Playwright公式イメージ（ブラウザ含む）
 FROM mcr.microsoft.com/playwright:v1.65.1-jammy AS base
 
-# Node のパッチの版を sha256 付きで固定し、Node の版の検査が読める ARG NODE_VERSION で版を持つために、
-# イメージ同梱の Node を公式バイナリに差し替える。公式イメージの FROM からは、検査が版を読めない。
-# sha256 は https://nodejs.org/dist/v26.13.0/SHASUMS256.txt (署名付き) の値。
+# Playwright 同梱の Node は最新のパッチに遅れることがある。
+# ほかのイメージ (メジャーだけのタグ) と同じく、作り直せば最新のパッチに追従させるため、
+# メジャーの最新の公式バイナリに差し替える。キャッシュがあると RUN の層が使い回されて追従しない。
+# メジャーは ARG NODE_VERSION の 1 か所で持つ。取る場所とビルドの中の確かめが、これを使う。
+# 版は latest-v${NODE_VERSION}.x の SHASUMS256.txt で決め、tarball は版の決まった dist/v<版>/ から取る。
+# latest-v${NODE_VERSION}.x/ から取ると、SHASUMS256.txt を取ってから tarball を取るまでに新しいパッチが出たとき、
+# 古い版のファイルが消えて 404 になる。
+# sha256 はその SHASUMS256.txt で照合し、リポジトリには固定しない (固定すると作り直しで追従しない)。
+# 改ざんへの備えは配布元の HTTPS に任せる。
 # xz が入っていないため .tar.gz を使う。
 # CI は BuildKit を使わずビルドするため TARGETARCH が空になる。アーキテクチャは dpkg で判定する。
-ARG NODE_VERSION=26.13.0
-ARG NODE_SHA256_X64=5848553868b402d3fabb5b09270649977780a390f832155721025a08b5104455
-ARG NODE_SHA256_ARM64=439e9c438acdf6a6ffe47418da709153d66c4bed812e30a473faacb107dd2791
+ARG NODE_VERSION=26
 RUN set -eux; \
     case "$(dpkg --print-architecture)" in \
-      amd64) node_arch=x64; node_sha256="${NODE_SHA256_X64}" ;; \
-      arm64) node_arch=arm64; node_sha256="${NODE_SHA256_ARM64}" ;; \
+      amd64) node_arch=x64 ;; \
+      arm64) node_arch=arm64 ;; \
       *) echo "未対応のアーキテクチャです: $(dpkg --print-architecture)" >&2; exit 1 ;; \
     esac; \
-    tarball="node-v${NODE_VERSION}-linux-${node_arch}.tar.gz"; \
-    curl -fsSL -o "/tmp/${tarball}" "https://nodejs.org/dist/v${NODE_VERSION}/${tarball}"; \
-    echo "${node_sha256}  /tmp/${tarball}" | sha256sum -c -; \
+    curl -fsSL -o /tmp/SHASUMS256.txt "https://nodejs.org/dist/latest-v${NODE_VERSION}.x/SHASUMS256.txt"; \
+    grep -E "^[0-9a-f]{64}  node-v${NODE_VERSION}\.[0-9]+\.[0-9]+-linux-${node_arch}\.tar\.gz\$" /tmp/SHASUMS256.txt > /tmp/node-sha256.txt || true; \
+    if [ "$(wc -l < /tmp/node-sha256.txt)" != 1 ]; then \
+      echo "SHASUMS256.txt から Node のファイルを 1 つに決められません: $(wc -l < /tmp/node-sha256.txt) 行" >&2; exit 1; \
+    fi; \
+    tarball="$(awk '{print $2}' /tmp/node-sha256.txt)"; \
+    node_full="${tarball#node-v}"; \
+    node_full="${node_full%-linux-*}"; \
+    curl -fsSL -o "/tmp/${tarball}" "https://nodejs.org/dist/v${node_full}/${tarball}"; \
+    (cd /tmp && sha256sum -c node-sha256.txt); \
     apt-get purge -y nodejs; \
     tar -xzf "/tmp/${tarball}" -C /usr/local --strip-components=1 --no-same-owner; \
-    rm "/tmp/${tarball}"; \
-    test "$(node --version)" = "v${NODE_VERSION}"; \
+    rm "/tmp/${tarball}" /tmp/SHASUMS256.txt /tmp/node-sha256.txt; \
+    echo "差し替えた Node の版: ${node_full}"; \
+    node_actual="$(node --version)"; \
+    case "${node_actual}" in "v${NODE_VERSION}."*) ;; *) echo "Node のメジャーが違います: ${node_actual}" >&2; exit 1 ;; esac; \
+    test "${node_actual}" = "v${node_full}"; \
     npm --version
 
 # ビルドステージ
