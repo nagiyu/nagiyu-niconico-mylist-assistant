@@ -6,7 +6,7 @@ sources:
   - batch/Dockerfile
   - batch/package.json
   - batch/src/lib/job-environment.ts
-sources_hash: fc8e6c09d190955a0cecd540cd66a1d21ffa4758a71546d780c680ff7a751cdd
+sources_hash: 5ef4637f395c5d07b6606967e38434e10116ee264a4a3f1acb3bfe4dc94efebd
 ---
 
 # バッチの実行環境
@@ -46,15 +46,16 @@ sources_hash: fc8e6c09d190955a0cecd540cd66a1d21ffa4758a71546d780c680ff7a751cdd
 | スクリーンショットの保持期間 | 7 日で自動で削除 |
 | バケットの設定 | バージョニングなし。スタックを消すと、prod ではバケットを残し、dev ではオブジェクトごと消す。暗号化・パブリックアクセスの遮断・HTTPS の強制は[サービスの S3 バケット](https://github.com/nagiyu/nagiyu-infra-common/blob/develop/docs/service-bucket.md)が固定する |
 
-- イメージは Playwright の公式イメージ (jammy) を土台にし、Node を公式のバイナリのメジャー 26 の最新 (マイナーとパッチは、ビルドの時点で nodejs.org の `latest-v26.x/` が指す版) に差し替える。メジャーは `batch/Dockerfile` の `ARG NODE_VERSION` で持ち、取る場所とビルドの中の版の確かめが、この値を使う。同梱の Node は消し、`/usr/local` に置いた Node だけが残る。起動のコマンドは `node batch/dist/index.js`
-- 差し替えの版は、`latest-v26.x/` の `SHASUMS256.txt` から、ビルドするアーキテクチャ (x64 か arm64) の tarball の行を 1 つ選んで決める。tarball は版の決まった `dist/v<版>/` から取り、選んだ行の sha256 で照合する。選んだ版はビルドのログに出す
-- nodejs.org からの取得は、失敗したら、最初の 1 回に加えて 3 回まで再試行し (失敗の種類によらない)、尽きたらビルドが失敗する
+- イメージは Playwright の公式イメージ (jammy) を土台にし、Node を公式のバイナリのメジャー 26 の最新 (マイナーとパッチは、ビルドの時点で nodejs.org の `latest-v26.x/` が指す版) に差し替える。メジャーは `batch/Dockerfile` の `ARG NODE_VERSION` で持ち、取る場所、`SHASUMS256.txt` から行を選ぶ条件、ビルドの中の版の確かめが、この値を使う。同梱の Node は消し、`/usr/local` に置いた Node だけが残る。起動のコマンドは `node batch/dist/index.js`
+- 差し替えの版は、`latest-v26.x/` の `SHASUMS256.txt` から、ビルドするアーキテクチャ (x64 か arm64) の `.tar.gz` の行を 1 つ選んで決める。tarball は版の決まった `dist/v<版>/` から取り、選んだ行の sha256 で照合する。選んだ版はビルドのログに出す
+- nodejs.org からの取得 (`SHASUMS256.txt` と tarball のそれぞれ) は、失敗したら、最初の 1 回に加えて 3 回まで再試行し (HTTP の 404 や接続の切断など、取得の失敗の種類によらない。sha256 の不一致は含まない)、尽きたらビルドが失敗する
 - 次のときは、ビルドが失敗する
     - ビルドするアーキテクチャが x64 でも arm64 でもない
     - `SHASUMS256.txt` から tarball の行が 1 つに決まらない
     - sha256 が合わない
     - 差し替えた `node --version` のメジャーが `ARG NODE_VERSION` と違う
     - 差し替えた `node --version` が選んだ版でない
+    - `npm --version` が動かない
 - タグは `Application` が `nagiyu`、`Service` が `niconico-mylist-assistant`、`Environment` が環境名
 
 ## 環境変数
@@ -104,7 +105,7 @@ sources_hash: fc8e6c09d190955a0cecd540cd66a1d21ffa4758a71546d780c680ff7a751cdd
 | バッチのイメージの中で、Playwright のブラウザが起動する | dev 結合環境 |
 | バッチのイメージの `node` が `/usr/local` の Node を指し、同梱の Node が残っていない | dev 結合環境 |
 | バッチのイメージの `/usr/local` の Node が、ビルドの時点で `latest-v26.x/` が指していた版である | dev 結合環境 |
-| ビルドのログに、選んだ Node の版が出る | dev 結合環境 |
+| ビルドのログに、選んだ Node の版が出る | 担保なし (デプロイの run の build のログで見る) |
 | ビルドするアーキテクチャが x64 でも arm64 でもないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | `SHASUMS256.txt` から tarball の行が 1 つに決まらないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |
 | sha256 が合わないと、ビルドが失敗する | 担保なし (`batch/Dockerfile` を読んで確かめる) |

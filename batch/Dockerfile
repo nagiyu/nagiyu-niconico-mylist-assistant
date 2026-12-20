@@ -8,8 +8,8 @@ FROM mcr.microsoft.com/playwright:v1.65.1-jammy AS base
 # tarball は版の決まった dist/v<版>/ から取る。latest から取ると、途中で新しい版が出たときに 404 になる。
 # sha256 はリポジトリに固定せず (固定すると、新しい版が出たときに照合が合わない)、版を決めた SHASUMS256.txt の行で照合する。
 # 改ざんへの備えは配布元の HTTPS に任せる。
-# nodejs.org からの取得は 2 回あり、どちらかが一時的に失敗するとビルドが落ちる。--retry だけでは
-# 転送の途中の切断などを再試行しないため、--retry-all-errors で 3 回まで再試行する (404 も再試行してから落ちる)。
+# 再試行しないと、nodejs.org の一時的な失敗でビルドが落ちる。--retry だけでは転送の途中の切断などを
+# 再試行しないため、--retry-all-errors を付ける (404 も再試行してから落ちる)。
 # xz が入っていないため .tar.gz を使う。
 # CI は BuildKit を使わずビルドするため TARGETARCH が空になる。アーキテクチャは dpkg で判定する。
 ARG NODE_VERSION=26
