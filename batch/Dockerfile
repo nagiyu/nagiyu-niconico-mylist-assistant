@@ -1,14 +1,12 @@
 # ベースイメージ: Playwright公式イメージ（ブラウザ含む）
 FROM mcr.microsoft.com/playwright:v1.65.1-jammy AS base
 
-# Playwright 同梱の Node は最新のパッチに遅れることがある。
-# ほかのイメージ (メジャーだけのタグ) と同じく、作り直せば最新のパッチに追従させるため、
-# メジャーの最新の公式バイナリに差し替える。キャッシュがあると RUN の層が使い回されて追従しない。
-# メジャーは ARG NODE_VERSION の 1 か所で持つ。取る場所とビルドの中の確かめが、これを使う。
-# 版は latest-v${NODE_VERSION}.x の SHASUMS256.txt で決め、tarball は版の決まった dist/v<版>/ から取る。
-# latest-v${NODE_VERSION}.x/ から取ると、SHASUMS256.txt を取ってから tarball を取るまでに新しいパッチが出たとき、
-# 古い版のファイルが消えて 404 になる。
-# sha256 はその SHASUMS256.txt で照合し、リポジトリには固定しない (固定すると作り直しで追従しない)。
+# Playwright 同梱の Node は、そのイメージが出た時点の版に留まり、あとから出た修正版が入らない。
+# 作り直すたびにメジャーの中の最新 (マイナーとパッチ) を入れるため、公式のバイナリに差し替える。
+# キャッシュがあると、この RUN の層が使い回されて版が変わらない。
+# latest-v${NODE_VERSION}.x/ は最新の版のファイルしか置かないため、版はそこの SHASUMS256.txt で決め、
+# tarball は版の決まった dist/v<版>/ から取る。latest から取ると、途中で新しい版が出たときに 404 になる。
+# sha256 はリポジトリに固定せず (固定すると作り直しても版が変わらない)、版を決めた SHASUMS256.txt の行で照合する。
 # 改ざんへの備えは配布元の HTTPS に任せる。
 # xz が入っていないため .tar.gz を使う。
 # CI は BuildKit を使わずビルドするため TARGETARCH が空になる。アーキテクチャは dpkg で判定する。
@@ -19,7 +17,7 @@ RUN set -eux; \
       arm64) node_arch=arm64 ;; \
       *) echo "未対応のアーキテクチャです: $(dpkg --print-architecture)" >&2; exit 1 ;; \
     esac; \
-    curl -fsSL -o /tmp/SHASUMS256.txt "https://nodejs.org/dist/latest-v${NODE_VERSION}.x/SHASUMS256.txt"; \
+    curl -fsSL --retry 3 -o /tmp/SHASUMS256.txt "https://nodejs.org/dist/latest-v${NODE_VERSION}.x/SHASUMS256.txt"; \
     grep -E "^[0-9a-f]{64}  node-v${NODE_VERSION}\.[0-9]+\.[0-9]+-linux-${node_arch}\.tar\.gz\$" /tmp/SHASUMS256.txt > /tmp/node-sha256.txt || true; \
     if [ "$(wc -l < /tmp/node-sha256.txt)" != 1 ]; then \
       echo "SHASUMS256.txt から Node のファイルを 1 つに決められません: $(wc -l < /tmp/node-sha256.txt) 行" >&2; exit 1; \
@@ -27,7 +25,7 @@ RUN set -eux; \
     tarball="$(awk '{print $2}' /tmp/node-sha256.txt)"; \
     node_full="${tarball#node-v}"; \
     node_full="${node_full%-linux-*}"; \
-    curl -fsSL -o "/tmp/${tarball}" "https://nodejs.org/dist/v${node_full}/${tarball}"; \
+    curl -fsSL --retry 3 -o "/tmp/${tarball}" "https://nodejs.org/dist/v${node_full}/${tarball}"; \
     (cd /tmp && sha256sum -c node-sha256.txt); \
     apt-get purge -y nodejs; \
     tar -xzf "/tmp/${tarball}" -C /usr/local --strip-components=1 --no-same-owner; \
