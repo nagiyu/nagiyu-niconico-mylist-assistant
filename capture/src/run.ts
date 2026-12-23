@@ -165,8 +165,14 @@ async function main(): Promise<void> {
       ...(process.env.CAPTURE_CHROMIUM_PATH
         ? { executablePath: process.env.CAPTURE_CHROMIUM_PATH }
         : {}),
-      // GPU とフォントのヒンティングによる描画の揺れを避け、同じ環境なら同じ画像にする
-      args: ['--disable-gpu', '--font-render-hinting=none', '--disable-lcd-text'],
+      // GPU とフォントのヒンティングによる描画の揺れを避け、同じ環境なら同じ画像にする。
+      // 部分的なラスタライズは、描き直す範囲がその時々で変わり、角丸の縁などの数画素が 1 段階ずれるため止める
+      args: [
+        '--disable-gpu',
+        '--font-render-hinting=none',
+        '--disable-lcd-text',
+        '--disable-partial-raster',
+      ],
     });
     try {
       for (const scenario of scenarios) {
