@@ -34,7 +34,7 @@ description: Niconico Mylist Assistant の探索的テストの、サービス�
 - ダミーのセッションは復号に失敗して `validity:'invalid'` になり、登録ボタンが無効になる。登録 UI を触るには、`page.route` で次をモックする。
     - `GET /api/niconico/session` を `{hasSession:true,validity:'valid'}` にする
     - `/api/mylist/register` と `/api/batch/status/**`
-- `/api/mylist/register` (と、同じ処理の `/api/batch/submit`) は、`.env.test` のままでも実 AWS の Batch に `SubmitJob` を送る。curl などで直に叩かず、必ず `page.route` でモックする。`GET /api/niconico/session` も、セッションを入れたあとは実 AWS (Secrets Manager) を呼んで復号しようとする。
+- `/api/mylist/register` は、`.env.test` のままでも実 AWS の Batch に `SubmitJob` を送る。curl などで直に叩かず、必ず `page.route` でモックする。`GET /api/niconico/session` も、セッションを入れたあとは実 AWS (Secrets Manager) を呼んで復号しようとする。
     - 抜けを防ぐため、`page.route('**/api/mylist/register', …)` で既定は 599 を返しておき、成功などを見たいときだけ `unroute` して張り直す。
 - 取得や保存の応答が遅れたときの競合は、`page.route` で見たいメソッド (取得は GET、保存は PUT) だけを数秒遅らせると見られる (動画詳細は `**/api/videos/smXXXX`、メモなどの保存は `**/api/videos/*/settings`、ジョブの状態は `**/api/batch/status/**`)。
 - 画面遷移の応答を待つ間の競合 (例: 動画一覧の絞り込みを続けて変える) は、API を遅らせても見えない。API の応答の競合とは別に、遷移のリクエストを `page.route((u) => u.searchParams.has('_rsc'), …)` で数秒遅らせると見られる。
