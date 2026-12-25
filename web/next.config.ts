@@ -40,8 +40,13 @@ const nextConfig: NextConfig = {
   // standalone に、ワークスペースの core と、ルートに集まる node_modules を含めるため、トレースの起点をリポジトリのルートに固定する
   outputFileTracingRoot: path.resolve(__dirname, '..'),
   transpilePackages: resolveWorkspaceDependencies(),
-  // AI エージェントから next dev を起動したときに、サービスのディレクトリへ AGENTS.md と CLAUDE.md を作らせない。エージェント向けの指示はリポジトリ直下に一本化している
+  // next dev に、サービスのディレクトリへ AGENTS.md を作らせない。エージェント向けの指示はリポジトリ直下に一本化している。
+  // agentRules と agentUpgrade は、どちらかが有効なら AGENTS.md が書かれるので、両方を止める。
+  // agentUpgrade を止めると、入っている next が既知の脆弱性に当たるときの知らせも止まる
   agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
 };
 
 export default nextConfig;
