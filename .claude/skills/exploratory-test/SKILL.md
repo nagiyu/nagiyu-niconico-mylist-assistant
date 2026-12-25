@@ -34,16 +34,16 @@ description: Niconico Mylist Assistant の探索的テストの、サービス�
 - ダミーのセッションは復号に失敗して `validity:'invalid'` になり、登録ボタンが無効になる。登録 UI を触るには、`page.route` で次をモックする。
     - `GET /api/niconico/session` を `{hasSession:true,validity:'valid'}` にする
     - `/api/mylist/register` と `/api/batch/status/**`
-- `/api/mylist/register` は、`.env.test` のままでも実 AWS の Batch に `SubmitJob` を送る。curl などで直に叩かず、必ず `page.route` でモックする。`GET /api/niconico/session` も、セッションを入れたあとは実 AWS (Secrets Manager) を呼んで復号しようとする。
+- `/api/mylist/register` (と、同じ処理の `/api/batch/submit`) は、`.env.test` のままでも実 AWS の Batch に `SubmitJob` を送る。curl などで直に叩かず、必ず `page.route` でモックする。`GET /api/niconico/session` も、セッションを入れたあとは実 AWS (Secrets Manager) を呼んで復号しようとする。
     - 抜けを防ぐため、`page.route('**/api/mylist/register', …)` で既定は 599 を返しておき、成功などを見たいときだけ `unroute` して張り直す。
 - 取得や保存の応答が遅れたときの競合は、`page.route` で見たいメソッド (取得は GET、保存は PUT) だけを数秒遅らせると見られる (動画詳細は `**/api/videos/smXXXX`、メモなどの保存は `**/api/videos/*/settings`、ジョブの状態は `**/api/batch/status/**`)。
-- 画面遷移の応答を待つ間の競合 (例: 動画一覧の絞り込みを続けて変えると、先に変えた条件が URL から消える) は、API の応答の競合とは別に確かめる。遷移のリクエストを `page.route((u) => u.searchParams.has('_rsc'), …)` で数秒遅らせると見られる。
+- 画面遷移の応答を待つ間の競合 (例: 動画一覧の絞り込みを続けて変える) は、API を遅らせても見えない。API の応答の競合とは別に、遷移のリクエストを `page.route((u) => u.searchParams.has('_rsc'), …)` で数秒遅らせると見られる。
 - seed 動画は同じ時刻に作られるので、一覧の並びのどこに来るかは ID から決まらない。カードは、表示されている題 (h3) の文字で特定する。
 - seed 動画のサムネイルは `https://example.com/*.jpg` なので、route で 1x1 の PNG を返す。
 - ニコニコの実 API は読み取りなら動く (検索、`sm9` の getthumbinfo)。外部への書き込み (マイリスト登録の実行) はしない。取り込みの失敗の表示は、`sm999999999` を取り込むと見られる。
-- batch の動画の登録は、ニコニコの動画ページをまねた HTML (模型) で試せる。リポジトリルートの `batch/` で `../node_modules/.bin/tsc -p . --outDir` に、作業ディレクトリの下の新しいディレクトリを絶対パスで渡し、その中に、`{"type":"module"}` の `package.json` と、リポジトリルートの `node_modules` への同じ名前のリンクを置く。`context.route('**/*', …)` で模型の HTML を返し、その context の `page` を、`playwright-automation.js` の `registerVideoToMylist` か `registerVideosToMylist` に渡す。再試行と、動画の間の待ちがあるのは後者だけ。
+- batch の動画の登録は、ニコニコの動画ページをまねた HTML (模型) で試せる。リポジトリルートの `batch/` で `../node_modules/.bin/tsc -p . --outDir` に、作業ディレクトリの下の新しいディレクトリを絶対パスで渡し、その中に、`{"type":"module"}` の `package.json` と、リポジトリルートの `node_modules` への同じ名前のリンクを置く。`context.route('**/*', …)` で模型の HTML を返し、その context の `page` を、`playwright-automation.js` の `registerVideoToMylist` か `registerVideosToMylist` に渡す。
     - 模型に要る要素は、`batch/src/playwright-automation.ts` の `registerVideoToMylist` が探すもの。足りないと、登録の失敗に見える。
-    - 流し直すときは、出力先の名前だけを変える。消して同じ名前で流すと、`tsconfig.tsbuildinfo` に前の出力の記録が残っているため、何も出力されない。
+    - 流し直すときは、別の名前の新しいディレクトリに出力し、`package.json` とリンクも置き直す。前の出力先を消して同じ名前で流すと、何も出力されない。
     - 模型の応答は、`contentType` を `text/html; charset=utf-8` にする。文字コードが無いと日本語が化け、ボタンが見つからずに登録の失敗に見える。
     - `executeMylistRegistration` は呼ばない。中でブラウザを起動するのでモックを張れず、実際のニコニコへ行く。
 - 更新中で無効になったボタンへのクリックは、`page.mouse.click` を座標で打って確かめる。`force` のクリックはカードを開いてしまう。
