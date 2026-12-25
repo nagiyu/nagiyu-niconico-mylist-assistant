@@ -19,7 +19,8 @@
     "npm": ">=10.0.0"
   },
   "overrides": {
-    "playwright-core": "$@playwright/test"
+    "playwright-core": "$@playwright/test",
+    "parse5": "^8.1.1"
   },
   "devDependencies": {
     "@jest/types": "^30.3.0",
