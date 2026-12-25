@@ -41,8 +41,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(__dirname, '..'),
   transpilePackages: resolveWorkspaceDependencies(),
   // next dev に、サービスのディレクトリへ AGENTS.md を作らせない。エージェント向けの指示はリポジトリ直下に一本化している。
-  // agentRules と agentUpgrade は、どちらかが有効なら AGENTS.md が書かれるので、両方を止める。
-  // agentUpgrade を止めると、入っている next が既知の脆弱性に当たるときの知らせも止まる
+  // AGENTS.md を書く機能のうち、既定で有効な agentRules と agentUpgrade を止める。
+  // agentUpgrade を止めると、入っている next が既知の脆弱性に当たるときに next dev と next build が出す知らせも止まる
   agentRules: false,
   experimental: {
     agentUpgrade: false,
